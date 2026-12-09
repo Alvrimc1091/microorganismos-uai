@@ -1,0 +1,64 @@
+{
+ "dims": "2",
+ "seed": 42,
+ "kpcsA": false,
+ "kpcs": 30,
+ "method": "umap",
+ "nnA": false,
+ "nn": 10,
+ "md": 0.1,
+ "colorBy": "tipo",
+ "__blocks": [
+  {
+   "type": "vapor",
+   "enabled": true,
+   "params": {
+    "action": "remove"
+   }
+  },
+  {
+   "type": "sg",
+   "enabled": true,
+   "params": {
+    "window": 11,
+    "poly": 3,
+    "deriv": 2
+   }
+  },
+  {
+   "type": "crop",
+   "enabled": true,
+   "params": {
+    "mode": "keep",
+    "ranges": "1800-900"
+   }
+  },
+  {
+   "type": "norm",
+   "enabled": true,
+   "params": {
+    "method": "msc",
+    "order": 2
+   }
+  }
+ ],
+ "__filters": {
+  "tipo": [
+   "Salmonella (ST)",
+   "E. coli (EC)"
+  ],
+  "portaobjetos": [
+   "MIRRIR"
+  ],
+  "medio": [
+   "BPW"
+  ],
+  "archivo": [
+   "1211",
+   "1711",
+   "2411",
+   "2511"
+  ]
+ },
+ "__nota": "NO SEPARABLE entre fechas (exactitud balanceada ~0,5); no usar como criterio."
+}

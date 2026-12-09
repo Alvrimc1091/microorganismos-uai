@@ -1,0 +1,38 @@
+{
+ "dims": "2",
+ "seed": 42,
+ "kpcsA": false,
+ "kpcs": 30,
+ "method": "umap",
+ "nnA": false,
+ "nn": 10,
+ "md": 0.5,
+ "colorBy": "tipo",
+ "__blocks": [
+  {
+   "type": "crop",
+   "enabled": true,
+   "params": {
+    "mode": "keep",
+    "ranges": "1700-1600"
+   }
+  },
+  {
+   "type": "baseline",
+   "enabled": true,
+   "params": {
+    "method": "linear",
+    "order": 3
+   }
+  },
+  {
+   "type": "norm",
+   "enabled": true,
+   "params": {
+    "method": "snv",
+    "order": 2
+   }
+  }
+ ],
+ "__nota": "Configuración común a los escenarios 1 y 2 (S4 sin señal). Sin filtros: elija tipos/portaobjetos a mano."
+}

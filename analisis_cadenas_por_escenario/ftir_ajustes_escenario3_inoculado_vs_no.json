@@ -1,0 +1,53 @@
+{
+ "dims": "2",
+ "seed": 42,
+ "kpcsA": false,
+ "kpcs": 30,
+ "method": "umap",
+ "nnA": false,
+ "nn": 10,
+ "md": 0.5,
+ "colorBy": "tipo",
+ "__blocks": [
+  {
+   "type": "crop",
+   "enabled": true,
+   "params": {
+    "mode": "keep",
+    "ranges": "3050-2800"
+   }
+  },
+  {
+   "type": "baseline",
+   "enabled": true,
+   "params": {
+    "method": "rubber",
+    "order": 3
+   }
+  },
+  {
+   "type": "norm",
+   "enabled": true,
+   "params": {
+    "method": "emsc",
+    "order": 2
+   }
+  }
+ ],
+ "__filters": {
+  "tipo": [
+   "Enjuague",
+   "Enjuague inoculado con ST"
+  ],
+  "portaobjetos": [
+   "MIRRIR"
+  ],
+  "medio": [
+   "BPW"
+  ],
+  "archivo": [
+   "2711_E_M"
+  ]
+ },
+ "__nota": "NO VALIDABLE: una sola fecha, 2 unidades independientes por clase; la configuración es sólo el punto de partida."
+}

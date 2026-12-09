@@ -1,0 +1,11 @@
+escenario,descripcion,portaobjetos,medio,espectros_clase0,espectros_clase1,unidades_clase0,unidades_clase1,fechas,pliegues,pliegues_lista
+S1,microorganismo vs blanco,MIRRIR,BPW,28,194,5,29,5,5,2026-10-14;2026-11-12;2026-11-17;2026-11-24;2026-11-25
+S1,microorganismo vs blanco,NORMAL,BPW,27,181,4,26,4,4,2026-11-12;2026-11-17;2026-11-24;2026-11-25
+S1,microorganismo vs blanco,MIRRIR,SF,5,29,2,13,2,2,2026-10-08;2026-10-14
+S2,enjuague vs blanco BPW,MIRRIR,BPW,8,20,2,5,2,2,2026-11-18;2026-11-27
+S2,enjuague vs blanco BPW,NORMAL,BPW,10,20,3,5,2,2,2026-11-18;2026-11-27
+S3,enjuague inoculado vs sin inocular,MIRRIR,BPW,8,8,2,2,1,2,par6-7;par8-9
+S3,enjuague inoculado vs sin inocular,NORMAL,BPW,8,8,2,2,1,2,par6-7;par8-9
+S4,ST vs EC,MIRRIR,BPW,89,96,13,13,4,4,2026-11-12;2026-11-17;2026-11-24;2026-11-25
+S4,ST vs EC,NORMAL,BPW,91,90,13,13,4,4,2026-11-12;2026-11-17;2026-11-24;2026-11-25
+S4,ST vs EC,MIRRIR,SF,10,10,5,5,1,5,c1;c3;c5;c7;c9

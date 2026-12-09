@@ -1,10 +1,10 @@
-import { parseSheetRows, parseName, jascoDate, toCommonAxis, preprocessBlocks, parseRanges, pca, TSNE, runUMAP, silhouette, autoParams, evaluateOutliers, rawQuality } from './core.js';
+import { parseSheetRows, parseName, jascoDate, toCommonAxis, preprocessBlocks, vaporFit, parseRanges, pca, TSNE, runUMAP, silhouette, autoParams, evaluateOutliers, rawQuality } from './core.js';
 
 const $ = id => document.getElementById(id);
 const Plotly = window.Plotly, XLSX = window.XLSX;
 const state = {
   spectra: [], cols: [], numeric: new Set(), filters: {}, excluded: new Set(), pick: [], fcb: {}, runSig: null, result: null, running: false, stop: false,
-  blocks: [], base: null, groupCols: new Set(['archivo', 'tipo', 'concentracion', 'portaobjetos', 'medio']), lastOut: null,
+  blocks: [], base: null, vapor: null, groupCols: new Set(['archivo', 'tipo', 'concentracion', 'portaobjetos', 'medio']), lastOut: null,
 };
 const BASE_COLS = ['archivo', 'fecha', 'tipo', 'concentracion', 'portaobjetos', 'medio', 'replica'];
 const FORCE_CAT = new Set(['replica', 'concentracion', 'conc_log10_nominal']);
@@ -211,6 +211,7 @@ const DEFS = {
   sg: { title: 'Savitzky–Golay', def: () => ({ window: 11, poly: 3, deriv: 2 }) },
   baseline: { title: 'Línea base', def: () => ({ method: 'rubber', order: 3 }) },
   norm: { title: 'Normalización / dispersión', def: () => ({ method: 'snv', order: 2 }) },
+  vapor: { title: 'Vapor de agua', def: () => ({ action: 'remove' }) },
 };
 let bid = 1;
 const mk = (type, params) => ({ id: bid++, type, enabled: true, params: Object.assign(DEFS[type].def(), params || {}) });
@@ -235,11 +236,14 @@ function blockBody(b) {
   if (b.type === 'sg') return `<label><span>ventana (puntos, impar)</span><input type="number" data-k="window" value="${p.window}" min="5" step="2"></label>
     <label><span>orden del polinomio</span><input type="number" data-k="poly" value="${p.poly}" min="1" max="6"></label>
     <label><span>derivada</span><select data-k="deriv"><option value="0"${p.deriv == 0 ? ' selected' : ''}>0 (suavizado)</option><option value="1"${p.deriv == 1 ? ' selected' : ''}>1ª</option><option value="2"${p.deriv == 2 ? ' selected' : ''}>2ª</option></select></label><div class="hint" data-info="sg"></div>`;
+  if (b.type === 'vapor') return `<label><span>vapor de agua</span><select data-k="action"><option value="remove"${p.action !== 'keep' ? ' selected' : ''}>eliminar</option><option value="keep"${p.action === 'keep' ? ' selected' : ''}>conservar (no tocar)</option></select></label>
+    <div class="hint" data-info="vapor"></div><button class="mini" data-vcsv title="Amplitud de vapor de cada espectro, sin cambiar nada">Descargar amplitudes (.csv)</button>`;
   if (b.type === 'baseline') return `<label><span>método</span><select data-k="method">${opt(BASE_OPTS, p.method)}</select></label><label data-only="modpoly"><span>orden del polinomio</span><input type="number" data-k="order" value="${p.order}" min="1" max="6"></label>`;
   return `<label><span>método</span><select data-k="method">${opt(NORM_OPTS, p.method)}</select></label><label data-only="emsc"><span>orden EMSC</span><input type="number" data-k="order" value="${p.order}" min="0" max="4"></label>`;
 }
 function syncBlock(card, b) {
   card.querySelectorAll('[data-only]').forEach(l => { l.style.display = l.dataset.only === b.params.method ? '' : 'none'; });
+  const iv = card.querySelector('[data-info=vapor]'); if (iv) iv.innerHTML = vaporInfo(b);
   const inf = card.querySelector('[data-info=sg]');
   if (inf) { const w = b.params.window; inf.textContent = `ventana = ${(w * spacing()).toFixed(0)} cm⁻¹ (paso ${spacing().toFixed(2)} cm⁻¹; resolución del equipo ${resolution()} cm⁻¹)`; }
 }
@@ -254,6 +258,7 @@ function renderBlocks() {
     c.innerHTML = `<div class="bh"><span class="handle" title="Arrastrar para reordenar">⠿</span><input type="checkbox" ${b.enabled ? 'checked' : ''} title="Activar/desactivar"><span class="t">${i + 1}. ${DEFS[b.type].title}</span><button class="ib up" title="Subir">▲</button><button class="ib dn" title="Bajar">▼</button><button class="ib rm" title="Quitar">✕</button></div>${blockBody(b)}`;
     syncBlock(c, b);
     c.querySelector('input[type=checkbox]').addEventListener('change', e => { b.enabled = e.target.checked; c.classList.toggle('dis', !b.enabled); refreshAdvice(); });
+    const bv = c.querySelector('[data-vcsv]'); if (bv) bv.addEventListener('click', () => { try { vaporCsv(); } catch (e) { log('Vapor: ' + e.message, true); } });
     c.querySelector('.up').addEventListener('click', () => moveBlock(i, i - 1));
     c.querySelector('.dn').addEventListener('click', () => moveBlock(i, i + 2));
     c.querySelector('.rm').addEventListener('click', () => { state.blocks.splice(i, 1); renderBlocks(); });
@@ -279,7 +284,7 @@ function setBlocks(list) { state.blocks = list; renderBlocks(); }
 $('preset').addEventListener('change', e => { const f = PRESETS[e.target.value]; if (f) setBlocks(f()); e.target.value = ''; });
 $('addBlock').addEventListener('change', e => { if (e.target.value) { state.blocks.push(mk(e.target.value)); renderBlocks(); } e.target.value = ''; });
 $('clearBlocks').addEventListener('click', () => setBlocks([]));
-const RANK = b => (b.type === 'sg' ? 1 : b.type === 'crop' ? 2 : b.type === 'baseline' ? 3 : (['msc', 'emsc'].includes(b.params.method) ? 4 : 5));
+const RANK = b => (b.type === 'vapor' ? 0 : b.type === 'sg' ? 1 : b.type === 'crop' ? 2 : b.type === 'baseline' ? 3 : (['msc', 'emsc'].includes(b.params.method) ? 4 : 5));
 $('applyOrder').addEventListener('click', () => { state.blocks = state.blocks.map((b, i) => [b, i]).sort((u, v) => RANK(u[0]) - RANK(v[0]) || u[1] - v[1]).map(x => x[0]); renderBlocks(); });
 
 /* ---------- recomendaciones sobre el orden ---------- */
@@ -297,6 +302,12 @@ function adviceList() {
   if (bs.length && !normI.length) add('warn', 'Sin normalización: la intensidad depende de cuánta muestra quedó en la película; PC1 puede reflejar cantidad y no composición.');
   bs.forEach((b, i) => {
     const p = b.params;
+    if (b.type === 'vapor') {
+      if (bs.slice(0, i).some(x => x.type === 'crop')) add('err', 'Vapor de agua después del recorte: el modelo usa 1900–1300 y 3900–3500 cm⁻¹; ponga el bloque antes del recorte.');
+      else if (bs.slice(0, i).some(x => ['sg', 'baseline', 'norm'].includes(x.type))) add('warn', 'Vapor de agua después de suavizar, corregir línea base o normalizar: el modelo se ajustó a la absorbancia cruda; ponga este bloque primero.');
+      else if (p.action === 'keep') add('info', 'Vapor de agua: conservado (sin cambios). El bloque sirve para dejar la opción visible y descargar las amplitudes.');
+      else add('info', 'Vapor de agua: se elimina la estructura fina de vapor aprendida de todos los espectros cargados. No cambia 1200–900 ni 3050–2800 cm⁻¹ (fuera de las bandas de vapor).');
+    }
     if (b.type === 'sg') {
       if (p.window % 2 === 0) add('err', `SG: la ventana (${p.window}) debe ser impar.`);
       if (p.poly >= p.window) add('err', 'SG: el orden del polinomio debe ser menor que la ventana.');
@@ -342,6 +353,7 @@ function pipelineText(blocks) {
     if (b.type === 'sg') return `SG(${p.window},${p.poly},d${p.deriv})`;
     if (b.type === 'crop') return (p.mode === 'drop' ? 'excluir ' : 'recorte ') + p.ranges;
     if (b.type === 'baseline') return 'base ' + p.method + (p.method === 'modpoly' ? p.order : '');
+    if (b.type === 'vapor') return p.action === 'keep' ? 'vapor conservado' : 'sin vapor';
     return p.method.toUpperCase() + (p.method === 'emsc' ? p.order : '');
   });
   return parts.length ? parts.join(' → ') : 'sin preprocesar';
@@ -378,12 +390,33 @@ function readCrit() {
   };
 }
 const anyCrit = c => c.t2 || c.q || c.lof || c.gDist || c.gCorr || c.amax || c.noise;
+function vaporSig() { const n = state.spectra.length; if (!n) return ''; const m = Math.floor(state.spectra[0].y.length / 2); let c = 0; for (const s of state.spectra) c += s.y[m]; return n + '|' + state.spectra[0].__i + '|' + state.spectra[n - 1].__i + '|' + c.toPrecision(12); }
+function vaporModel(force) { // se aprende de TODOS los espectros cargados (sin etiquetas), no sólo de la selección: la corrección no depende del filtro
+  const need = force || state.blocks.some(b => b.enabled !== false && b.type === 'vapor' && b.params.action !== 'keep');
+  if (!need || !state.spectra.length) return null;
+  const sig = vaporSig(); if (state.vapor && state.vapor.sig === sig) return state.vapor.model;
+  log('Aprendiendo el vapor de agua de los ' + state.spectra.length + ' espectros cargados (unos segundos, sólo una vez)…', true);
+  const ca = toCommonAxis(state.spectra); const model = vaporFit(ca.x, ca.Y);
+  state.vapor = { sig, model, x: ca.x }; document.querySelectorAll('[data-info=vapor]').forEach(e => { e.innerHTML = vaporInfo(); });
+  return model;
+}
+function vaporInfo() {
+  if (!state.vapor) return 'Se aprende de todos los espectros cargados al calcular, sin usar etiquetas: línea rotacional fina sobre 1900–1300 y 3900–3500 cm⁻¹, separada de las bandas de la muestra. Va antes del recorte.';
+  const m = state.vapor.model, a = m.amps[0].map(Math.abs).sort((u, v) => u - v), q = f => a[Math.min(a.length - 1, Math.floor(f * a.length))];
+  return `Aprendido de ${m.n} espectros (varianza del primer componente: ${m.comps.map(c => (100 * c.ev).toFixed(1) + ' %').join(' / ')}). Amplitud en 1900–1300 cm⁻¹: mediana ${q(0.5).toExponential(1)}, percentil 95 ${q(0.95).toExponential(1)}, máx. ${q(1).toExponential(1)} (absorbancia).`;
+}
+function vaporCsv() {
+  const m = vaporModel(true); if (!m) return;
+  const lines = ['archivo,hoja,tipo,portaobjetos,medio,' + m.comps.map(c => `amp_vapor_${c.band[0]}_${c.band[1]}`).join(',')];
+  state.spectra.forEach((s, i) => lines.push([s.archivo, s.hoja, s.tipo, s.portaobjetos, s.medio, ...m.amps.map(a => a[i].toPrecision(6))].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')));
+  download('ftir_vapor_amplitudes.csv', lines.join('\n'), 'text/csv');
+}
 function getBase(sel) {
   const key = JSON.stringify(state.blocks.filter(b => b.enabled !== false).map(b => [b.type, b.params])) + '|' + $('autoscale').checked + '|' + sel.map(s => s.__i).join(',');
   if (state.base && state.base.key === key) return state.base;
   validateBlocks();
   const ca = toCommonAxis(sel); if (ca.resampled) log(`${ca.resampled} espectros se interpolaron al eje común.`, true);
-  const pp = preprocessBlocks(ca.x, ca.Y, state.blocks); const P = pca(pp.X, { autoscale: $('autoscale').checked });
+  const pp = preprocessBlocks(ca.x, ca.Y, state.blocks, { vapor: vaporModel() }); const P = pca(pp.X, { autoscale: $('autoscale').checked });
   state.base = { key, sel, ca, pp, P, X: pp.X, raw: rawQuality(ca.x, ca.Y), n: sel.length };
   return state.base;
 }
@@ -882,4 +915,4 @@ document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () =>
 }));
 state.blocks = PRESETS.d2snv(); renderBlocks(); toggleBoxes(); fillSelectors(); refreshAuto();
 restoreSaved();
-window.__ftir = { state, run, loadFiles, loadMeta, setBlocks, PRESETS, adviceList, previewOutliers }; // para pruebas
+window.__ftir = { state, run, loadFiles, loadMeta, setBlocks, PRESETS, adviceList, previewOutliers, vaporModel }; // para pruebas

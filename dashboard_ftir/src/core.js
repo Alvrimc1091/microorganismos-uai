@@ -489,7 +489,7 @@ function baselineSeg(x, y, p) {
   if (p.method === 'modpoly') { const b = modpoly(x, y, p.order ?? 3); return Float64Array.from(y, (v, i) => v - b[i]); }
   return Float64Array.from(y);
 }
-export function preprocessBlocks(xFull, YFull, blocks) {
+export function preprocessBlocks(xFull, YFull, blocks, ctx) {
   let x = Float64Array.from(xFull);
   let X = YFull.map(y => Float64Array.from(y));
   let orig = Int32Array.from({ length: x.length }, (_, i) => i);
@@ -522,9 +522,98 @@ export function preprocessBlocks(xFull, YFull, blocks) {
       });
     } else if (b.type === 'norm') {
       X = normalizeMatrix(X, x, { method: p.method, emscOrder: p.order ?? 2 });
+    } else if (b.type === 'vapor') {
+      if (p.action === 'keep') continue;
+      if (x.length !== xFull.length) throw new Error('El bloque de vapor de agua debe ir antes del recorte espectral.');
+      if (!ctx || !ctx.vapor) throw new Error('Vapor de agua: falta el modelo (se aprende de los espectros cargados).');
+      if (ctx.vapor.N !== x.length) throw new Error('Vapor de agua: los espectros seleccionados no comparten el eje de los que se usaron para aprenderlo.');
+      X = X.map(r => vaporApply(r, ctx.vapor).y);
     }
   }
   return { x, X, idx: orig, segs: segmentsOf(orig) };
+}
+
+/* =====================================================================
+   VAPOR DE AGUA (corrección retroactiva, sin etiquetas)
+   El vapor deja una estructura rotacional fina y estrecha (líneas de ~2–4 cm⁻¹) sobre 1900–1300 y 3900–3500 cm⁻¹, que un
+   suavizado SG(11,3) casi no toca. Se separa en tres pasos:
+   1) pasa-altos hp = y − SG(11,3)(y) de todos los espectros cargados;
+   2) por banda, el primer vector singular (sin centrar) de hp es la «carga» ℓ; la amplitud de cada espectro es a = hp·ℓ;
+   3) el espectro de vapor v se obtiene invirtiendo el pasa-altos: v = D⁺ℓ (pseudoinversa truncada, rcond 3e-2, v puede
+      ocupar ±40 cm⁻¹ fuera de la banda), de modo que D v = ℓ y v no contiene parte suave (no toca las bandas de la muestra).
+   Corregido: y − Σ a_k v_k. No usa etiquetas. Réplica de la versión en Python validada contra scipy/numpy.
+   ===================================================================== */
+export const VAPOR_BANDS = [[1300, 1900], [3500, 3900]];
+const VAPOR_MARGIN = 40, VAPOR_RCOND = 3e-2, VAPOR_W = 11, VAPOR_P = 3;
+export function highpass(y) { const s = savgol(y, VAPOR_W, VAPOR_P, 0, 1); const o = new Float64Array(y.length); for (let i = 0; i < y.length; i++) o[i] = y[i] - s[i]; return o; }
+function svdJacobi(cols, maxSweeps = 60, tol = 1e-12) { // SVD de una cara (Hestenes): A = U Σ Vᵀ; cols = columnas de A
+  const c = cols.length, A = cols.map(v => Float64Array.from(v));
+  const V = Array.from({ length: c }, (_, j) => { const e = new Float64Array(c); e[j] = 1; return e; });
+  for (let sw = 0; sw < maxSweeps; sw++) {
+    let rot = 0;
+    for (let p = 0; p < c - 1; p++) for (let q = p + 1; q < c; q++) {
+      const Ap = A[p], Aq = A[q]; let al = 0, be = 0, ga = 0;
+      for (let i = 0; i < Ap.length; i++) { al += Ap[i] * Ap[i]; be += Aq[i] * Aq[i]; ga += Ap[i] * Aq[i]; }
+      if (Math.abs(ga) <= tol * Math.sqrt(al * be)) continue;
+      rot++;
+      const z = (be - al) / (2 * ga), t = (z >= 0 ? 1 : -1) / (Math.abs(z) + Math.sqrt(1 + z * z)), cs = 1 / Math.sqrt(1 + t * t), sn = cs * t;
+      for (let i = 0; i < Ap.length; i++) { const a = Ap[i], b = Aq[i]; Ap[i] = cs * a - sn * b; Aq[i] = sn * a + cs * b; }
+      const Vp = V[p], Vq = V[q];
+      for (let i = 0; i < c; i++) { const a = Vp[i], b = Vq[i]; Vp[i] = cs * a - sn * b; Vq[i] = sn * a + cs * b; }
+    }
+    if (!rot) break;
+  }
+  return { A, V, s: A.map(a => Math.sqrt(a.reduce((u, v) => u + v * v, 0))) };
+}
+let _vk = null; // núcleo (pseudoinversa del pasa-altos) por eje y banda; depende sólo del eje, no de los datos
+function vaporKernel(x) {
+  const key = x.length + '|' + x[0] + '|' + x[x.length - 1];
+  if (_vk && _vk.key === key) return _vk;
+  const N = x.length, bands = [];
+  for (const [a, b] of VAPOR_BANDS) {
+    const rows = [], cols = [];
+    for (let i = 0; i < N; i++) { if (x[i] >= a && x[i] <= b) rows.push(i); if (x[i] >= a - VAPOR_MARGIN && x[i] <= b + VAPOR_MARGIN) cols.push(i); }
+    if (rows.length < 40) { bands.push(null); continue; }
+    const Dcols = cols.map(j => { const e = new Float64Array(N); e[j] = 1; const h = highpass(e); const c = new Float64Array(rows.length); for (let r = 0; r < rows.length; r++) c[r] = h[rows[r]]; return c; });
+    const sv = svdJacobi(Dcols); let smax = 0; for (const v of sv.s) if (v > smax) smax = v;
+    bands.push({ band: [a, b], rows: Int32Array.from(rows), cols: Int32Array.from(cols), sv, smax });
+  }
+  _vk = { key, bands }; return _vk;
+}
+export function vaporFit(x, Ys) { // Ys: espectros (Float64Array) sobre el eje común x
+  const N = x.length, ker = vaporKernel(x), H = Ys.map(highpass), comps = [];
+  for (const k of ker.bands) {
+    if (!k) continue;
+    const m = k.rows.length, n = H.length;
+    const hb = H.map(h => { const o = new Float64Array(m); for (let j = 0; j < m; j++) o[j] = h[k.rows[j]]; return o; });
+    let tot = 0; let l = new Float64Array(m);
+    for (const r of hb) for (let j = 0; j < m; j++) { l[j] += r[j] * r[j]; tot += r[j] * r[j]; }
+    let nl = Math.sqrt(l.reduce((u, v) => u + v, 0)); for (let j = 0; j < m; j++) l[j] = Math.sqrt(l[j]) / nl;
+    let lam = 0;
+    for (let it = 0; it < 2000; it++) {
+      const w = hb.map(r => { let s = 0; for (let j = 0; j < m; j++) s += r[j] * l[j]; return s; });
+      const nx = new Float64Array(m); for (let i = 0; i < n; i++) { const r = hb[i], wi = w[i]; for (let j = 0; j < m; j++) nx[j] += r[j] * wi; }
+      let nn = 0; for (let j = 0; j < m; j++) nn += nx[j] * nx[j]; nn = Math.sqrt(nn); if (!nn) break;
+      let dot = 0; for (let j = 0; j < m; j++) { nx[j] /= nn; dot += nx[j] * l[j]; }
+      lam = nn; l = nx; if (1 - Math.abs(dot) < 1e-13) break;
+    }
+    // v = V Σ⁺ Uᵀ ℓ con corte rcond·σmax:  Σ_j (A_j·ℓ)/σ_j² · V_j
+    const vext = new Float64Array(k.cols.length), cut = VAPOR_RCOND * k.smax;
+    for (let j = 0; j < k.cols.length; j++) {
+      const sj = k.sv.s[j]; if (!(sj > cut)) continue;
+      let d = 0; const Aj = k.sv.A[j]; for (let i = 0; i < m; i++) d += Aj[i] * l[i];
+      const f = d / (sj * sj), Vj = k.sv.V[j]; for (let i = 0; i < vext.length; i++) vext[i] += f * Vj[i];
+    }
+    const v = new Float64Array(N); for (let i = 0; i < k.cols.length; i++) v[k.cols[i]] = vext[i];
+    comps.push({ band: k.band, rows: k.rows, l, v, ev: lam / tot });
+  }
+  const amps = comps.map(c => H.map(h => { let a = 0; for (let j = 0; j < c.rows.length; j++) a += h[c.rows[j]] * c.l[j]; return a; }));
+  return { comps, n: Ys.length, N, amps, key: vaporKernel(x).key };
+}
+export function vaporApply(y, model) { // devuelve {y: corregido, a: amplitudes por banda}
+  const h = highpass(y), out = Float64Array.from(y), a = [];
+  for (const c of model.comps) { let s = 0; for (let j = 0; j < c.rows.length; j++) s += h[c.rows[j]] * c.l[j]; a.push(s); for (let i = 0; i < out.length; i++) out[i] -= s * c.v[i]; }
+  return { y: out, a };
 }
 
 /* =====================================================================

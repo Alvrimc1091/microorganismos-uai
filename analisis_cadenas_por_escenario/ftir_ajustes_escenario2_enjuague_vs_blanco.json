@@ -1,0 +1,55 @@
+{
+ "dims": "2",
+ "seed": 42,
+ "kpcsA": false,
+ "kpcs": 30,
+ "method": "umap",
+ "nnA": false,
+ "nn": 10,
+ "md": 0.5,
+ "colorBy": "tipo",
+ "__blocks": [
+  {
+   "type": "crop",
+   "enabled": true,
+   "params": {
+    "mode": "keep",
+    "ranges": "1700-1600"
+   }
+  },
+  {
+   "type": "baseline",
+   "enabled": true,
+   "params": {
+    "method": "linear",
+    "order": 3
+   }
+  },
+  {
+   "type": "norm",
+   "enabled": true,
+   "params": {
+    "method": "snv",
+    "order": 2
+   }
+  }
+ ],
+ "__filters": {
+  "tipo": [
+   "Blanco",
+   "Enjuague"
+  ],
+  "portaobjetos": [
+   "MIRRIR"
+  ],
+  "medio": [
+   "BPW"
+  ],
+  "archivo": [
+   "1811",
+   "2711_E_M",
+   "2711_M"
+  ]
+ },
+ "__nota": "Sugerente, no concluyente: sólo 2 fechas; con la selección de configuración dentro de la validación el p queda en 0,25 (MirrIR) y 0,083 (normal)."
+}
