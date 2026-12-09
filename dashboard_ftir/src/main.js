@@ -54,7 +54,7 @@ function afterDataChange() {
   detectNumeric();
   fillSelectors(); buildFilters(); buildGroupCols(); state.base = null; refreshAdvice(); refreshAuto();
   const n = state.spectra.length;
-  $('runBtn').disabled = n < 5; $('oPrevBtn').disabled = n < 5;
+  $('runBtn').disabled = n < 1; $('oPrevBtn').disabled = n < 5;
   status(n ? `${n} espectros cargados.` : 'Sin datos.');
   const ax = new Set(state.spectra.map(s => s.x.length + ':' + s.x[0].toFixed(2)));
   if (ax.size > 1) log('Aviso: los espectros no comparten el mismo eje; se interpolarán al del primero.', true);
@@ -488,7 +488,7 @@ function renderOutliers() {
 async function run() {
   if (state.running) return;
   const sel0 = selected(); const sig0 = selSig(sel0);
-  if (sel0.length < 5) { status('Seleccione al menos 5 espectros.'); return; }
+  if (sel0.length < 1) { status('Seleccione al menos 1 espectro.'); return; }
   state.running = true; state.stop = false; $('runBtn').disabled = true; $('stopBtn').disabled = false;
   const prog = $('prog'); prog.style.display = ''; prog.value = 0;
   const t0 = performance.now();
@@ -498,8 +498,10 @@ async function run() {
     // ---- outliers ----
     const crit = readCrit(); const action = $('oAction').value; const nAll = base.n; const allIds = sel0.map((_, i) => i);
     let ids = allIds, dropped = [], marks = null;
-    const plotR = evaluateOutliers(base, allIds, crit, base.P);
-    if (action !== 'off' && anyCrit(crit)) {
+    const small = sel0.length < 5; // con menos de 5 espectros no se evalúan outliers ni se descarta nada: se grafican todos
+    const plotR = small ? { flags: allIds.map(() => ({ reasons: [], vals: {} })), info: { counts: {}, limits: {}, skippedGroups: 0 }, P: base.P } : evaluateOutliers(base, allIds, crit, base.P);
+    if (small) log(`Hay ${sel0.length} espectros (menos de 5): se grafican todos, sin evaluar outliers; la PCA es sólo descriptiva${$('method').value !== 'pca' ? ' y se usa en lugar de ' + $('method').value.toUpperCase() : ''}.`, true);
+    if (!small && action !== 'off' && anyCrit(crit)) {
       status('Evaluando outliers…'); await tick();
       if (action === 'mark') marks = plotR.flags;
       else {
@@ -517,14 +519,14 @@ async function run() {
       }
     }
     state.lastOut = { R: plotR, base, baseKey: base.key, crit, dropped, action };
-    renderOutliers();
+    if (!small) renderOutliers();
     const sel = ids.map(i => base.sel[i]);
     const P = ids.length === nAll ? base.P : pca(ids.map(i => base.X[i]), { autoscale: $('autoscale').checked });
     const pp = ids.length === nAll ? base.pp : { x: base.pp.x, X: ids.map(i => base.X[i]), idx: base.pp.idx, segs: base.pp.segs };
     if (dropped.length) log(`Outliers descartados: ${dropped.length} (${[...new Set(dropped.flatMap(d => d.reasons))].join(', ')}). Quedan ${sel.length} espectros.`);
     // ---- parámetros automáticos con el n final ----
     refreshAuto(sel.length, P.evr);
-    const method = $('method').value;
+    const method = small ? 'pca' : $('method').value;
     const kreq = parseInt($('kpcs').value, 10);
     const k = kreq > 0 ? Math.min(kreq, P.scores[0].length) : 0;
     const Z = k > 0 ? P.scores.map(r => r.subarray(0, k)) : pp.X.map(r => Float64Array.from(r, (v, i) => v - P.mean[i]));

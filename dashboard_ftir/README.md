@@ -24,6 +24,7 @@ npm run build        # genera dashboard_ftir.html en la carpeta actual
 
 ## Pruebas
 - `tests/e2e_*.py`: pruebas de extremo a extremo con Playwright (Chrome). Variables de entorno: `FTIR_DATA` (carpeta con las `.xlsx`), `FTIR_META` (CSV de metadatos), `FTIR_HTML` (ruta del HTML), `FTIR_CHROME` (ejecutable de Chrome, opcional). Para WebGL en modo headless, `e2e_2d_3d.py` y `e2e_click3d.py` usan los argumentos de SwiftShader; hay que ajustar los argumentos de lanzamiento si tu equipo no los necesita. Los scripts imprimen resultados; no usan un framework de aserciones.
+- `tests/e2e_pocos_espectros.py`: selecciones de 1 a 5 espectros (PCA y t-SNE) y puntos dibujados.
 - `tests/e2e_vapor.py`: bloque de vapor de agua (eliminar/conservar, avisos de orden, CSV de amplitudes, carga de ajustes; `FTIR_AJUSTES` apunta a `analisis_cadenas_por_escenario/` para cargar los `ftir_ajustes_*.json`).
 - `tests/validacion_numerica/validar_vapor.mjs`: compara la corrección de vapor de `core.js` con la referencia en Python (`analisis_cadenas_por_escenario/ftir_vapor.py`); la carpeta de referencia se genera con `exportar_referencia_vapor.py` (necesita los espectros). Diferencia máxima obtenida con los 612 espectros: 1,2×10⁻¹⁰ de absorbancia.
 - `tests/validacion_numerica/` (resto): scripts de Node que exportan resultados intermedios (binarios) para compararlos con scipy / scikit-learn. La comparación se hizo en una sesión de Python que **no** está en este repositorio, así que estos scripts no son una prueba autónoma.
@@ -34,4 +35,5 @@ npm run build        # genera dashboard_ftir.html en la carpeta actual
 - SheetJS 0.18.5 (npm) tiene vulnerabilidades conocidas con archivos maliciosos: abrir sólo archivos propios.
 - En 3D no hay selección con lazo; las formas de punto se reducen a 8 opciones.
 - No incluye dendrograma (HCA) ni PLS-DA.
+- Con menos de 5 espectros seleccionados se grafican todos con PCA descriptiva: no se evalúan outliers ni se descarta nada, y t-SNE/UMAP se sustituyen por PCA. Desde 5 espectros todo funciona como antes.
 - Vapor de agua: se aprende de todos los espectros cargados (no de la selección); con muy pocos espectros la carga de vapor es poco fiable. Un archivo de ajustes con el bloque de vapor no se abre en versiones anteriores a v7.1.0. La corrección no cambia 1200–900 ni 3050–2800 cm⁻¹. En la validación por fecha su efecto sobre la clasificación fue neutro en promedio; su función es quitar un confusor que varía con el día.

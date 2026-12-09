@@ -323,11 +323,15 @@ export function pca(X, opt = {}) {
   const scores = Array.from({ length: n }, (_, i) => Float64Array.from({ length: kk }, (_, j) => U.get(i, j) * s[j]));
   const loadings = Array.from({ length: kk }, (_, j) => Float64Array.from({ length: p }, (_, i) => V.get(i, j)));
   let tot = 0; for (let j = 0; j < s.length; j++) tot += s[j] ** 2;
-  const evr = Array.from({ length: kk }, (_, j) => s[j] ** 2 / tot);
+  const evr = Array.from({ length: kk }, (_, j) => (tot > 0 ? s[j] ** 2 / tot : 0));
   // convención de signo reproducible: el mayor |carga| positivo
   for (let j = 0; j < kk; j++) {
     let mi = 0; for (let i = 1; i < p; i++) if (Math.abs(loadings[j][i]) > Math.abs(loadings[j][mi])) mi = i;
     if (loadings[j][mi] < 0) { for (let i = 0; i < p; i++) loadings[j][i] *= -1; for (let a = 0; a < n; a++) scores[a][j] *= -1; }
+  }
+  if (n < 5) { // pocos espectros: se completan con ceros hasta 3 componentes para poder graficar (la PCA con n < 5 es sólo descriptiva)
+    for (let a = 0; a < n; a++) { const r = new Float64Array(Math.max(3, kk)); r.set(scores[a]); scores[a] = r; }
+    while (loadings.length < 3) loadings.push(new Float64Array(p)); while (evr.length < 3) evr.push(0);
   }
   const rowSS = Float64Array.from(Xc, r => { let q = 0; for (let i = 0; i < p; i++) q += r[i] * r[i]; return q; });
   return { scores, loadings, evr, mean, sd, totalSS: tot, rowSS, n };
