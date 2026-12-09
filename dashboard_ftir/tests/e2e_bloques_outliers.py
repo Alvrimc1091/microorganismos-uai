@@ -1,7 +1,9 @@
-import asyncio, glob, os, time, json
+import time, json
+import asyncio, glob, os
+HERE = os.path.dirname(os.path.abspath(__file__))
 from playwright.async_api import async_playwright
 files = sorted(glob.glob(os.environ.get('FTIR_DATA','datos')+'/*.xlsx'))
-meta = os.environ.get('FTIR_META','../inventario_datos/inventario_espectros_FTIR.csv')
+meta = os.environ.get('FTIR_META', os.path.join(HERE,'..','..','inventario_datos','inventario_espectros_FTIR.csv'))
 async def status(pg): return await pg.inner_text('#stTxt')
 async def main():
     async with async_playwright() as p:
@@ -9,7 +11,7 @@ async def main():
         ctx = await b.new_context(viewport={'width':1500,'height':1000}, offline=True, accept_downloads=True)
         pg = await ctx.new_page(); errs=[]
         pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type=='error' else None)
-        await pg.goto('file://'+os.path.abspath(os.environ.get('FTIR_HTML','../dist/dashboard_ftir.html')))
+        await pg.goto('file://'+os.path.abspath(os.environ.get('FTIR_HTML', os.path.join(HERE,'..','dist','dashboard_ftir.html'))))
         print('bloques iniciales:', await pg.evaluate("window.__ftir.state.blocks.map(b=>b.type)"))
         await pg.set_input_files('#files', files); await pg.wait_for_function("window.__ftir.state.spectra.length>=612", timeout=120000)
         await pg.set_input_files('#metaFile', meta); await pg.wait_for_timeout(1500)

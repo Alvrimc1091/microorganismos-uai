@@ -1,4 +1,5 @@
 import asyncio, glob, os
+HERE = os.path.dirname(os.path.abspath(__file__))
 from playwright.async_api import async_playwright
 files = sorted(glob.glob(os.environ.get('FTIR_DATA','datos')+'/*.xlsx'))
 async def main():
@@ -7,7 +8,7 @@ async def main():
         ctx = await b.new_context(viewport={'width':1500,'height':1000}, offline=True)
         pg = await ctx.new_page(); errs=[]
         pg.on('pageerror', lambda e: errs.append(str(e)+' | '+(e.stack or '')[:600])); pg.on('console', lambda m: errs.append(m.text) if m.type=='error' else None)
-        await pg.goto('file://'+os.path.abspath(os.environ.get('FTIR_HTML','../dist/dashboard_ftir.html')))
+        await pg.goto('file://'+os.path.abspath(os.environ.get('FTIR_HTML', os.path.join(HERE,'..','dist','dashboard_ftir.html'))))
         await pg.set_input_files('#files', files); await pg.wait_for_function("window.__ftir.state.spectra.length>=612", timeout=120000)
         done = "document.querySelector('#stTxt').textContent.startsWith('Listo')"
         await pg.select_option('#method','pca'); await pg.select_option('#dims','3'); await pg.click('#runBtn'); await pg.wait_for_function(done, timeout=120000); await pg.wait_for_timeout(2000)

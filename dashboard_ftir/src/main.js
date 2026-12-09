@@ -621,7 +621,8 @@ function render(partial, keepPick) {
   const show3 = D3; $('plot').style.display = show3 ? 'none' : ''; $('plot3d').style.display = show3 ? '' : 'none';
   $('dragMode').style.display = show3 ? 'none' : '';
   if (!show3) {
-    lay.dragmode = $('dragMode').value; lay.uirevision = R.secs;
+    if (!keepPick) state.selRev = (state.selRev || 0) + 1;   // nueva revisión = Plotly olvida el contorno del lazo/caja y el resaltado
+    lay.dragmode = $('dragMode').value; lay.uirevision = R.secs; lay.selectionrevision = state.selRev;
     Plotly.react('plot', traces, lay, plotConfig);
     hookPlot(); if (!keepPick) setPick([]);
     return;
