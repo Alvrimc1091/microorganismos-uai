@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard FTIR – clusters espectrales</title>
+<style>
+:root{--bg:#f6f7f9;--panel:#fff;--line:#d9dde3;--ink:#1f2933;--mute:#66707c;--acc:#1f6feb;--warn:#b54708}
+*{box-sizing:border-box}
+body{margin:0;font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);height:100vh;display:flex;flex-direction:column}
+header{padding:8px 14px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:12px}
+header h1{font-size:15px;margin:0}
+header span{color:var(--mute);font-size:12px}
+main{flex:1;display:flex;min-height:0}
+aside{width:350px;min-width:350px;overflow-y:auto;background:var(--panel);border-right:1px solid var(--line);padding:8px 12px 24px}
+section.stage{flex:1;display:flex;flex-direction:column;min-width:0}
+fieldset{border:1px solid var(--line);border-radius:6px;margin:8px 0;padding:6px 10px 8px}
+legend{font-weight:600;padding:0 4px}
+label{display:flex;align-items:center;gap:6px;margin:4px 0;justify-content:space-between}
+label>span{flex:1}
+input[type=number],input[type=text],select{width:150px;padding:3px 5px;border:1px solid var(--line);border-radius:4px;font:inherit;background:#fff}
+input[type=text]{width:150px}
+input[type=range]{width:150px}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:5px;padding:5px 10px;cursor:pointer}
+button.primary{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.drop{border:2px dashed var(--line);border-radius:8px;padding:12px;text-align:center;color:var(--mute);cursor:pointer}
+.drop.over{border-color:var(--acc);background:#eef4ff}
+.hint{color:var(--mute);font-size:11.5px;margin:2px 0 4px}
+.tabs{display:flex;gap:2px;padding:6px 10px 0;background:#fff;border-bottom:1px solid var(--line)}
+.tab{padding:6px 12px;border:1px solid transparent;border-bottom:none;border-radius:6px 6px 0 0;cursor:pointer;color:var(--mute)}
+.tab.on{background:var(--bg);border-color:var(--line);color:var(--ink);font-weight:600;margin-bottom:-1px}
+.pane{flex:1;display:none;min-height:0;padding:8px 10px;overflow:auto}
+.pane.on{display:block}
+#plot,#plot3d,#spec,#scree,#load{width:100%;height:calc(100vh - 250px);min-height:380px;background:#fff;border:1px solid var(--line);border-radius:6px}
+#scree,#load{height:calc((100vh - 230px)/2)}
+#status{padding:4px 12px;background:#fff;border-top:1px solid var(--line);color:var(--mute);font-size:12px;display:flex;gap:12px;align-items:center}
+progress{width:160px;height:10px}
+.log{font:11.5px/1.35 ui-monospace,Consolas,monospace;background:#fafafa;border:1px solid var(--line);border-radius:5px;padding:5px;max-height:130px;overflow:auto;white-space:pre-wrap}
+.log .w{color:var(--warn)}
+details{margin:3px 0}
+details summary{cursor:pointer;font-weight:600;font-size:12px}
+.mini{padding:2px 8px;font-size:11px}
+.selbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.selbar select{width:auto}
+.stale{background:#fff7e6;border:1px solid #f0c36d;color:#7a4b00;border-radius:6px;padding:5px 8px;margin-bottom:6px;font-size:12px}
+.inl{display:flex;justify-content:flex-start;gap:6px;align-items:center}
+.ftools{display:flex;gap:4px;margin:2px 0}
+.solo{color:var(--accent,#2563eb);cursor:pointer;font-size:10px;margin-left:4px;text-decoration:underline}
+.chk{max-height:120px;overflow:auto;padding:2px 4px;border:1px solid var(--line);border-radius:4px;margin-top:3px}
+.chk label{justify-content:flex-start;margin:1px 0}
+table{border-collapse:collapse;font-size:12px;background:#fff}
+td,th{border:1px solid var(--line);padding:3px 7px;text-align:left}
+th{background:#f0f2f5;position:sticky;top:0}
+.block{border:1px solid var(--line);border-radius:6px;background:#fafbfc;margin:5px 0;padding:4px 7px 5px}
+.block.dis{opacity:.55}.block.dragging{opacity:.35}.block.over-top{box-shadow:0 -3px 0 var(--acc)}.block.over-bot{box-shadow:0 3px 0 var(--acc)}
+.bh{display:flex;align-items:center;gap:6px;font-weight:600}.bh .t{flex:1}
+.handle{cursor:grab;color:var(--mute);user-select:none;font-size:16px;line-height:1}
+.ib{border:none;background:none;padding:0 3px;cursor:pointer;color:var(--mute);font-size:14px}.ib:hover{color:var(--ink)}
+.block label{margin:2px 0}.block input[type=number],.block input[type=text],.block select{width:128px}
+.advice{font-size:12px}.advice div{margin:3px 0;padding:3px 6px;border-radius:4px}
+.advice .ok{background:#ecfdf3}.advice .warn{background:#fff4e5}.advice .err{background:#fee4e2}.advice .info{background:#eef4ff}
+.auto{display:flex;align-items:center;gap:3px;color:var(--mute);font-size:11px}
+input.autoOn{background:#f1f5f9;color:#475467}
+.crit{border-top:1px dashed var(--line);margin-top:4px;padding-top:3px}
+.crit label{justify-content:flex-start}.crit .p{margin-left:auto;display:flex;gap:4px;align-items:center}
+.crit input[type=number]{width:62px}
+.note{background:#fff8e6;border:1px solid #f1d28a;border-radius:6px;padding:6px 8px;font-size:12px;margin:6px 0}
+</style>
+</head>
+<body>
+<header><h1>Dashboard FTIR · clusters espectrales</h1><span>Funciona sin conexión: los datos no salen de este computador.</span></header>
+<main>
+<aside>
+  <fieldset><legend>1 · Datos</legend>
+    <div class="drop" id="drop">Arrastra aquí los archivos .xlsx de JASCO<br>o haz clic para elegirlos</div>
+    <input type="file" id="files" accept=".xlsx,.xls" multiple hidden>
+    <div class="row"><button id="metaBtn" title="CSV con columnas archivo, hoja y las que quieras añadir o corregir (tipo, portaobjetos, medio, concentracion…)">Cargar metadatos (CSV)</button><button id="resetBtn" title="Borra los espectros cargados y también los guardados en este navegador">Vaciar</button></div>
+    <div class="hint" id="persistInfo">Los datos y los ajustes se guardan solos en este navegador y vuelven al recargar la página.</div>
+    <input type="file" id="metaFile" accept=".csv,.txt" hidden>
+    <div class="hint">Cada hoja = un espectro. Los metadatos se deducen del nombre de la hoja; un CSV puede corregirlos o ampliarlos (se une por archivo + hoja).</div>
+    <div class="log" id="log"></div>
+  </fieldset>
+
+  <fieldset><legend>2 · Selección de puntos</legend>
+    <div class="hint">Elige qué espectros entran al cálculo. Por categoría aquí, o a mano sobre el gráfico (lazo o caja y «Excluir selección»).</div>
+    <label class="inl"><input type="checkbox" id="qBlank" checked><span>Incluir blancos (tipo = Blanco)</span></label>
+    <div id="filters"></div>
+    <div id="exclBox" class="note" style="display:none"></div>
+  </fieldset>
+
+  <fieldset><legend>3 · Preprocesamiento (bloques)</legend>
+    <div class="hint">Cada bloque se aplica de arriba abajo. Arrastra ⠿ para cambiar el orden, o usa ▲ ▼.</div>
+    <div class="row" style="margin-top:0"><select id="preset" style="width:150px"><option value="">Receta…</option>
+      <option value="d2snv">2ª derivada SG + SNV</option><option value="d2l2">2ª derivada SG + vectorial L2</option><option value="snv">Recorte + SNV</option><option value="rbl2">Rubber band + vectorial L2</option><option value="msc">Recorte + MSC</option><option value="raw">Sólo recorte</option></select>
+      <select id="addBlock" style="width:150px"><option value="">+ Añadir bloque…</option><option value="crop">Recorte espectral</option><option value="sg">Savitzky–Golay</option><option value="baseline">Línea base</option><option value="norm">Normalización / dispersión</option></select></div>
+    <div id="blocks"></div>
+    <div class="row"><button id="applyOrder" title="Reordena los bloques según la secuencia recomendada">Aplicar orden recomendado</button><button id="clearBlocks">Vaciar</button></div>
+    <details id="advice" open><summary>Recomendación sobre el orden</summary><div class="advice" id="adviceBox"></div></details>
+  </fieldset>
+
+  <fieldset><legend>4 · Outliers</legend>
+    <label><span>Acción</span><select id="oAction" class="cfg"><option value="off">No descartar</option><option value="mark">Marcar (sin descartar)</option><option value="drop">Descartar antes de agrupar</option></select></label>
+    <label><span>Repetir tras descartar (máx.)</span><input type="number" id="oIter" class="cfg" value="2" min="1" max="5"></label>
+    <div class="hint">Los criterios activos se combinan con «o». Si cambias un umbral, la vista previa se actualiza sola.</div>
+    <div class="crit">
+      <label><span><input type="checkbox" id="cT2" class="cfg"> T² de Hotelling (global)</span><span class="p">α <input type="number" id="oAlpha" class="cfg" value="0.01" min="0.0001" max="0.2" step="0.005"></span></label>
+      <label><span><input type="checkbox" id="cQ" class="cfg"> Q / SPE (residuo, global)</span><span class="p" style="color:var(--mute)">mismo α</span></label>
+      <label><span>Componentes para T² y Q (95 % de varianza, 2–15)</span><span class="p"><span class="auto"><input type="checkbox" id="oKA" class="cfg" checked>auto</span><input type="number" id="oK" class="cfg" value="5" min="1" max="30"></span></label>
+      <label><span><input type="checkbox" id="cLOF" class="cfg"> LOF (densidad local)</span><span class="p">k <input type="number" id="oLofK" class="cfg" value="20" min="2"> &gt; <input type="number" id="oLofT" class="cfg" value="1.5" min="1" step="0.1"></span></label>
+      <label><span><input type="checkbox" id="cGD" class="cfg"> Grupo: distancia robusta</span><span class="p">z &gt; <input type="number" id="oGC" class="cfg" value="3.5" min="1" step="0.5"></span></label>
+      <label><span><input type="checkbox" id="cGC" class="cfg"> Grupo: forma espectral (1−r)</span><span class="p" style="color:var(--mute)">mismo z</span></label>
+      <label><span><input type="checkbox" id="cAmax" class="cfg"> Calidad: A máx. (crudo, 1800–900) &gt;</span><span class="p"><input type="number" id="oAmax" class="cfg" value="1.2" min="0.1" step="0.1"></span></label>
+      <label><span><input type="checkbox" id="cNoise" class="cfg"> Calidad: ruido (2000–2200)</span><span class="p">z &gt; <input type="number" id="oNoiseC" class="cfg" value="3.5" min="1" step="0.5"></span></label>
+      <details><summary>Grupos para los criterios «Grupo»</summary><div class="chk" id="groupCols"></div><label><span>Tamaño mínimo de grupo</span><input type="number" id="oGMin" class="cfg" value="5" min="4"></label><div class="hint">Un grupo son las réplicas de una misma condición. Con menos de 5 réplicas la mediana y el MAD son inestables.</div></details>
+      <details><summary>¿Qué criterio usar?</summary><div class="hint">
+        <b>T² y Q</b> (Hotelling; límites de Tracy y de Jackson–Mudholkar): comparan cada espectro con <i>todo</i> el conjunto. Detectan artefactos groseros (saturación, burbujas, contaminación). Con clases muy distintas (blancos frente a bacterias) pueden marcar clases enteras: revisa la lista antes de descartar.<br>
+        <b>LOF</b>: densidad local. Es más adecuado cuando hay varios clusters, porque compara cada punto con sus vecinos y no con el centro global.<br>
+        <b>Grupo</b>: compara cada réplica con la mediana de su grupo usando z modificado (mediana y MAD, robusto; umbral 3,5 de Iglewicz y Hoaglin). Es el más afín a «una réplica salió mal».<br>
+        <b>Calidad</b>: criterios físicos sobre el espectro crudo (linealidad del detector, ruido).</div></details>
+    </div>
+    <div class="row"><button id="oPrevBtn" disabled>Previsualizar outliers</button></div>
+    <div class="hint" id="oPreview">Sin previsualización.</div>
+  </fieldset>
+
+  <fieldset><legend>5 · Método</legend>
+    <label><span>Técnica</span><select id="method" class="cfg"><option value="pca">PCA</option><option value="tsne">t-SNE</option><option value="umap">UMAP</option></select></label>
+    <label><span>Dimensiones</span><select id="dims" class="cfg"><option value="2">2 (plano)</option><option value="3">3 (espacio, se rota)</option></select></label>
+    <label><span>PCA: autoescalar variables</span><input type="checkbox" id="autoscale" class="cfg"></label>
+    <label><span>Componentes de entrada (t-SNE/UMAP)</span><span class="auto"><input type="checkbox" id="kpcsA" class="cfg" checked title="Calcular según los datos">auto</span><input type="number" id="kpcs" class="cfg" value="30" min="2"></label>
+    <div id="tsneBox">
+      <label><span>t-SNE perplexity</span><span class="auto"><input type="checkbox" id="perpA" class="cfg" checked title="Calcular según los datos">auto</span><input type="number" id="perp" class="cfg" value="30" min="2"></label>
+      <label><span>iteraciones</span><span class="auto"><input type="checkbox" id="itersA" class="cfg" checked title="Calcular según los datos">auto</span><input type="number" id="iters" class="cfg" value="1000" min="250" step="250"></label>
+      <label><span>learning rate</span><span class="auto"><input type="checkbox" id="lrA" class="cfg" checked title="Calcular según los datos">auto</span><input type="number" id="lr" class="cfg" value="200" min="10"></label>
+      <label><span>exageración temprana</span><input type="number" id="exag" class="cfg" value="12" min="1"></label>
+      <label><span>inicialización</span><select id="init" class="cfg"><option value="pca">PCA (reproducible)</option><option value="random">aleatoria</option></select></label>
+    </div>
+    <div id="umapBox">
+      <label><span>UMAP n_neighbors</span><span class="auto"><input type="checkbox" id="nnA" class="cfg" checked title="Calcular según los datos">auto</span><input type="number" id="nn" class="cfg" value="15" min="2"></label>
+      <label><span>min_dist</span><input type="number" id="md" class="cfg" value="0.1" min="0" max="1" step="0.05"></label>
+      <label><span>métrica</span><select id="metric" class="cfg"><option value="euclidean">euclídea</option><option value="cosine">coseno</option><option value="correlation">correlación</option></select></label>
+      <label><span>épocas (0 = auto)</span><input type="number" id="epochs" class="cfg" value="0" min="0"></label>
+    </div>
+    <div class="hint" id="autoNote"></div>
+    <label><span>Semilla</span><input type="number" id="seed" class="cfg" value="42"></label>
+    <div class="row"><button class="primary" id="runBtn" disabled>Calcular</button><button id="stopBtn" disabled>Detener</button></div>
+  </fieldset>
+
+  <fieldset><legend>6 · Visualización</legend>
+    <label><span>Color por</span><select id="colorBy" class="cfg"></select></label>
+    <label><span>× combinar con</span><select id="color2" class="cfg"></select></label>
+    <label><span>Forma por</span><select id="symBy" class="cfg"></select></label>
+    <label><span>Tamaño</span><input type="range" id="msize" class="cfg" min="3" max="16" value="8"></label>
+    <label><span>Opacidad</span><input type="range" id="mop" class="cfg" min="0.2" max="1" step="0.05" value="0.85"></label>
+    <label><span>Eje X (PCA)</span><select id="pcx" class="cfg"></select></label>
+    <label><span>Eje Y (PCA)</span><select id="pcy" class="cfg"></select></label>
+    <label><span>Eje Z (PCA, sólo 3D)</span><select id="pcz" class="cfg"></select></label>
+    <label><span>Espectros: mostrar</span><select id="specMode" class="cfg"><option value="all">todos</option><option value="mean">media por grupo</option></select></label>
+    <div class="row"><button id="cfgSave">Guardar ajustes</button><button id="cfgLoad">Cargar ajustes</button><button id="csvOut">Exportar CSV</button></div>
+    <input type="file" id="cfgFile" accept=".json" hidden>
+  </fieldset>
+</aside>
+
+<section class="stage">
+  <div class="tabs"><div class="tab on" data-p="p1">Clusters</div><div class="tab" data-p="p2">Espectros</div><div class="tab" data-p="p3">PCA: varianza y cargas</div><div class="tab" data-p="p6">Outliers</div><div class="tab" data-p="p4">Diagnóstico</div><div class="tab" data-p="p5">Tabla</div></div>
+  <div class="pane on" id="p1">
+    <div id="selBar" class="selbar">
+      <select id="dragMode" title="Herramienta del cursor sobre el gráfico"><option value="lasso">Lazo (seleccionar)</option><option value="select">Caja (seleccionar)</option><option value="zoom">Zoom</option></select>
+      <button id="btnExcl" class="mini" disabled>Excluir selección</button>
+      <button id="btnOnly" class="mini" disabled>Dejar solo la selección</button>
+      <button id="btnClear" class="mini" disabled>Quitar selección</button>
+      <label class="inl" style="display:inline-flex" title="Recalcula el cluster automáticamente al cambiar la selección"><input type="checkbox" id="autoRun" class="cfg"><span>recalcular solo</span></label>
+      <span id="pickInfo" class="hint">Sin puntos seleccionados.</span>
+    </div>
+    <div id="stale" class="stale" style="display:none"><span id="staleTxt"></span> <button id="btnRecalc" class="primary mini">Recalcular</button></div>
+    <div id="plot"></div><div id="plot3d" style="display:none"></div></div>
+  <div class="pane" id="p2"><div id="spec"></div></div>
+  <div class="pane" id="p3"><div id="scree"></div><div style="height:6px"></div><div id="load"></div><label style="justify-content:flex-start;gap:10px"><span style="flex:0">Componente</span><select id="loadPC" style="width:90px"></select></label></div>
+  <div class="pane" id="p6"><div id="oSummary" class="note">Pulsa «Previsualizar outliers» o «Calcular».</div><div id="oPlot1" style="height:360px;background:#fff;border:1px solid var(--line);border-radius:6px"></div><div style="height:6px"></div><div id="oPlot2" style="height:300px;background:#fff;border:1px solid var(--line);border-radius:6px"></div><div id="oTable" style="margin-top:8px"></div></div>
+  <div class="pane" id="p4"><div id="diag">Calcula primero.</div></div>
+  <div class="pane" id="p5"><div id="tbl">Sin datos.</div></div>
+  <div id="status"><span id="stTxt">Listo. Carga archivos para comenzar.</span><progress id="prog" value="0" max="1" style="display:none"></progress></div>
+</section>
+</main>
+<script>/*PLOTLY*/</script>
+<script type="text/plain" id="gl3dsrc">/*PLOTLY3D*/</script>
+<script>/*XLSX*/</script>
+<script>/*APP*/</script>
+</body>
+</html>
