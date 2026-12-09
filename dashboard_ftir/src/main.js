@@ -392,6 +392,9 @@ function scheduleReeval() { clearTimeout(reevalT); reevalT = setTimeout(() => { 
 ['cT2', 'cQ', 'oAlpha', 'oKA', 'oK', 'cLOF', 'oLofK', 'oLofT', 'cGD', 'cGC', 'oGC', 'oGMin', 'cAmax', 'oAmax', 'cNoise', 'oNoiseC'].forEach(id => $(id).addEventListener('input', scheduleReeval));
 $('oKA').addEventListener('change', () => { $('oK').readOnly = $('oKA').checked; $('oK').classList.toggle('autoOn', $('oKA').checked); });
 $('oK').readOnly = true; $('oK').classList.add('autoOn');
+$('sessSave').addEventListener('click', saveSession);
+$('sessLoad').addEventListener('click', () => $('sessFile').click());
+$('sessFile').addEventListener('change', e => { if (e.target.files[0]) loadSession(e.target.files[0]); e.target.value = ''; });
 $('btnExcl').addEventListener('click', () => excludePick(false));
 $('btnOnly').addEventListener('click', () => excludePick(true));
 $('btnClear').addEventListener('click', () => { setPick([]); if (state.result) render(); });
@@ -786,21 +789,30 @@ const idb = () => new Promise((res, rej) => { const r = indexedDB.open('ftir_das
 async function idbSet(k, v) { const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = () => { db.close(); res(); }; tx.onerror = tx.onabort = () => rej(tx.error); }); }
 async function idbGet(k) { const db = await idb(); return new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => { db.close(); res(q.result); }; q.onerror = () => rej(q.error); }); }
 async function idbDel(k) { const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').delete(k); tx.oncomplete = () => { db.close(); res(); }; tx.onerror = () => rej(tx.error); }); }
-let restoring = false, saveDataT = null, lastCfgSnap = '', persistOK = typeof indexedDB !== 'undefined';
+const hasIDB = () => { try { return !!window.indexedDB; } catch (e) { return false; } };
+let restoring = false, saveDataT = null, lastCfgSnap = '', persistOK = hasIDB();
+function setPersist(text, ok) {
+  $('persistInfo').textContent = text; const b = $('persistBadge');
+  b.textContent = (ok === true ? '✔ ' : ok === false ? '⚠ ' : '') + text; b.className = 'badge' + (ok === true ? ' ok' : ok === false ? ' warn' : '');
+}
+const NOSTORE = 'Este navegador o ventana no permite guardar datos: usa «Guardar sesión (.json)» para no perderlos al recargar.';
 function saveDataSoon() {
   if (restoring || !persistOK) return;
   clearTimeout(saveDataT);
   saveDataT = setTimeout(async () => {
     try {
-      if (!state.spectra.length) { await idbDel('data'); return; }
+      if (!state.spectra.length) { await idbDel('data'); setPersist('Guardado automático activo (sin datos)', true); return; }
       const sp = state.spectra.map(s => ({ ...s, x: Float64Array.from(s.x), y: Float64Array.from(s.y) }));
       await idbSet('data', { v: 1, saved: Date.now(), spectra: sp });
-      $('persistInfo').textContent = `Guardado en este navegador: ${sp.length} espectros.`;
-    } catch (e) { persistOK = false; $('persistInfo').textContent = 'No se pudo guardar en el navegador (' + e.message + ').'; log('No se pudo guardar en el navegador: ' + e.message, true); }
+      setPersist(`${sp.length} espectros guardados en este navegador`, true);
+    } catch (e) { persistOK = false; setPersist(NOSTORE, false); log('No se pudo guardar en el navegador: ' + e.message, true); }
   }, 400);
 }
 async function restoreSaved() {
-  if (!persistOK) { $('persistInfo').textContent = 'Este navegador no permite guardar datos locales.'; return; }
+  if (persistOK) { try { (await idb()).close(); } catch (e) { persistOK = false; } }
+  if (!persistOK) { setPersist(NOSTORE, false); return; }
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* opcional */ }
+  setPersist('Guardado automático activo (sin datos guardados)', true);
   try {
     const d = await idbGet('data');
     if (d && d.spectra && d.spectra.length) {
@@ -809,13 +821,37 @@ async function restoreSaved() {
       afterDataChange(); restoring = false;
       const when = new Date(d.saved).toLocaleString();
       log(`Datos restaurados desde este navegador: ${state.spectra.length} espectros (guardados el ${when}).`);
-      $('persistInfo').textContent = `Restaurados ${state.spectra.length} espectros guardados el ${when}.`;
+      setPersist(`${state.spectra.length} espectros restaurados (guardados el ${when})`, true);
     }
     const c = await idbGet('cfg'); if (c) { applyCfg(JSON.parse(c), true); lastCfgSnap = c; }
-  } catch (e) { restoring = false; log('No se pudieron restaurar los datos guardados: ' + e.message, true); }
+  } catch (e) { restoring = false; persistOK = false; setPersist(NOSTORE, false); log('No se pudieron restaurar los datos guardados: ' + e.message, true); }
   setInterval(async () => {          // guarda los ajustes cuando cambian
     try { const snap = JSON.stringify(collectCfg()); if (snap !== lastCfgSnap) { await idbSet('cfg', snap); lastCfgSnap = snap; } } catch (e) { /* sin almacenamiento */ }
   }, 1500);
+}
+
+/* ---------- sesión en archivo (respaldo / otro equipo) ---------- */
+function f64ToB64(arr) { const u8 = new Uint8Array(Float64Array.from(arr).buffer); let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
+function b64ToF64(b) { const s = atob(b); const u8 = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u8[i] = s.charCodeAt(i); return Array.from(new Float64Array(u8.buffer)); }
+function saveSession() {
+  if (!state.spectra.length) { status('No hay datos que guardar.'); return; }
+  const axes = [], axKey = new Map();
+  const spectra = state.spectra.map(s => {
+    const k = s.x.length + ':' + s.x[0] + ':' + s.x[s.x.length - 1]; if (!axKey.has(k)) { axKey.set(k, axes.length); axes.push(f64ToB64(s.x)); }
+    const { x, y, ...meta } = s; return { ...meta, axis: axKey.get(k), y: f64ToB64(y) };
+  });
+  download('ftir_sesion.json', JSON.stringify({ kind: 'ftir-session', v: 1, saved: Date.now(), axes, spectra, cfg: collectCfg() }), 'application/json');
+  log(`Sesión guardada: ${spectra.length} espectros.`);
+}
+async function loadSession(file) {
+  try {
+    const o = JSON.parse(await file.text()); if (o.kind !== 'ftir-session') throw new Error('no es un archivo de sesión');
+    const axes = o.axes.map(b64ToF64);
+    state.spectra = o.spectra.map((s, i) => { const { axis, y, ...meta } = s; return { ...meta, x: axes[axis].slice(), y: b64ToF64(y), __i: i }; });
+    state.excluded = new Set(); state.result = null; state.base = null; state.lastOut = null; state.runSig = null; $('stale').style.display = 'none';
+    afterDataChange(); if (o.cfg) applyCfg(o.cfg, true);
+    log(`Sesión abierta: ${state.spectra.length} espectros (guardada el ${new Date(o.saved).toLocaleString()}).`);
+  } catch (e) { log('No se pudo abrir la sesión: ' + e.message, true); }
 }
 
 /* ---------- eventos ---------- */
@@ -828,7 +864,7 @@ drop.addEventListener('drop', e => { if (e.dataTransfer.files.length) loadFiles(
 document.body.addEventListener('dragover', e => e.preventDefault()); document.body.addEventListener('drop', e => { if (!drop.contains(e.target) && e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) { e.preventDefault(); loadFiles(e.dataTransfer.files); } });
 $('metaBtn').addEventListener('click', () => $('metaFile').click());
 $('metaFile').addEventListener('change', e => { if (e.target.files[0]) loadMeta(e.target.files[0]); e.target.value = ''; });
-$('resetBtn').addEventListener('click', () => { idbDel('data').catch(() => {}); $('persistInfo').textContent = 'Sin datos guardados.'; state.spectra = []; state.excluded.clear(); state.runSig = null; $('stale').style.display = 'none'; state.result = null; state.base = null; state.lastOut = null; $('log').innerHTML = ''; afterDataChange(); ['plot', 'spec', 'scree', 'load', 'oPlot1', 'oPlot2'].forEach(i => Plotly.purge(i)); if (P3) P3.purge('plot3d'); $('plot').style.display = ''; $('plot3d').style.display = 'none'; $('diag').textContent = 'Calcula primero.'; $('tbl').textContent = 'Sin datos.'; });
+$('resetBtn').addEventListener('click', () => { idbDel('data').catch(() => {}); if (persistOK) setPersist('Guardado automático activo (sin datos)', true); state.spectra = []; state.excluded.clear(); state.runSig = null; $('stale').style.display = 'none'; state.result = null; state.base = null; state.lastOut = null; $('log').innerHTML = ''; afterDataChange(); ['plot', 'spec', 'scree', 'load', 'oPlot1', 'oPlot2'].forEach(i => Plotly.purge(i)); if (P3) P3.purge('plot3d'); $('plot').style.display = ''; $('plot3d').style.display = 'none'; $('diag').textContent = 'Calcula primero.'; $('tbl').textContent = 'Sin datos.'; });
 $('runBtn').addEventListener('click', run);
 $('stopBtn').addEventListener('click', () => { state.stop = true; });
 $('method').addEventListener('change', toggleBoxes);

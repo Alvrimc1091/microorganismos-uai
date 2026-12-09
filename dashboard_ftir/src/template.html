@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dashboard FTIR – clusters espectrales</title>
+<title>Dashboard FTIR /*VERSION*/ – clusters espectrales</title>
 <style>
 :root{--bg:#f6f7f9;--panel:#fff;--line:#d9dde3;--ink:#1f2933;--mute:#66707c;--acc:#1f6feb;--warn:#b54708}
 *{box-sizing:border-box}
@@ -41,6 +41,10 @@ progress{width:160px;height:10px}
 .log .w{color:var(--warn)}
 details{margin:3px 0}
 details summary{cursor:pointer;font-weight:600;font-size:12px}
+.ver{font-weight:400;color:var(--mute,#667085);font-size:11px;margin-left:6px}
+.badge{margin-left:auto;font-size:11px;padding:2px 8px;border-radius:10px;background:#eef2f6;color:#344054;border:1px solid var(--line,#d0d5dd)}
+.badge.ok{background:#ecfdf3;color:#05603a;border-color:#a6f4c5}
+.badge.warn{background:#fff7e6;color:#7a4b00;border-color:#f0c36d}
 .mini{padding:2px 8px;font-size:11px}
 .selbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
 .selbar select{width:auto}
@@ -70,13 +74,15 @@ input.autoOn{background:#f1f5f9;color:#475467}
 </style>
 </head>
 <body>
-<header><h1>Dashboard FTIR · clusters espectrales</h1><span>Funciona sin conexión: los datos no salen de este computador.</span></header>
+<header><h1>Dashboard FTIR · clusters espectrales <small class="ver" title="Versión de este archivo">/*VERSION*/</small></h1><span>Funciona sin conexión: los datos no salen de este computador.</span><span id="persistBadge" class="badge" title="Estado del guardado automático en este navegador">Comprobando almacenamiento…</span></header>
 <main>
 <aside>
   <fieldset><legend>1 · Datos</legend>
     <div class="drop" id="drop">Arrastra aquí los archivos .xlsx de JASCO<br>o haz clic para elegirlos</div>
     <input type="file" id="files" accept=".xlsx,.xls" multiple hidden>
     <div class="row"><button id="metaBtn" title="CSV con columnas archivo, hoja y las que quieras añadir o corregir (tipo, portaobjetos, medio, concentracion…)">Cargar metadatos (CSV)</button><button id="resetBtn" title="Borra los espectros cargados y también los guardados en este navegador">Vaciar</button></div>
+    <div class="row"><button id="sessSave" title="Descarga un archivo con los espectros, metadatos y ajustes. Sirve como respaldo si el navegador no guarda solo, o para pasarlos a otro equipo">Guardar sesión (.json)</button><button id="sessLoad">Abrir sesión</button></div>
+    <input type="file" id="sessFile" accept=".json" hidden>
     <div class="hint" id="persistInfo">Los datos y los ajustes se guardan solos en este navegador y vuelven al recargar la página.</div>
     <input type="file" id="metaFile" accept=".csv,.txt" hidden>
     <div class="hint">Cada hoja = un espectro. Los metadatos se deducen del nombre de la hoja; un CSV puede corregirlos o ampliarlos (se une por archivo + hoja).</div>
