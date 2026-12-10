@@ -416,3 +416,33 @@ BA por fecha (MirrIR, ≤ 1 log): 0,83 / 0,75 / 0,50 / 0,50 en 12-11 / 17-11 / 2
 ![Patrón espectral](fig_etapa2_patron_espectral.png)
 
 **Lectura y salvedades.** Los clusters no separan especies y las matrices de confusión por unidad son modestas (BA 0,62 en MirrIR, 0,56 en NORMAL, con 26 y 25 unidades: un intervalo de ±0,2 no excluiría el azar). La consistencia del patrón en MirrIR (p = 0,048) es una prueba más entre muchas, sin corregir, y se apoya en una zona de 1180–900 cm⁻¹ que es compatible con el medio. Es una pista, no un hallazgo; la confirmación requiere el experimento descrito en el anexo anterior.
+
+## Anexo: ST, mezcla, BPW y enjuague de pollo (comparaciones entre clases)
+
+Pausadas las pruebas ST vs EC. Código `ftir_clases.py`, `ftir_clases_analisis.py` (tablas `clases_*.csv`) y `ftir_clases_figuras.py`. Se mantienen las reglas: solo BPW, mismo portaobjetos, concentraciones a ≤ 1 log (la mezcla cuenta con su rango, p. ej. 10²⁻³), primero dentro de la misma fecha, cadena D aplicada a cada espectro por separado. Se descartan espectros con A máx < 0,03 (en la mezcla del 24-11 NORMAL no queda ninguno). **Estadístico por par:** distancia entre los espectros promedio de las dos preparaciones; **p:** reasignación de las réplicas entre ambas (exacta si cabe). Esto prueba que las dos *preparaciones* difieren más que sus réplicas; con una preparación por celda no separa clase de preparación. Con 2–4 réplicas el p mínimo posible es 0,03–0,1.
+
+**Qué se puede probar (inventario).**
+
+| Comparación | Fechas en común (BPW) | Resultado |
+|---|---|---|
+| ST vs enjuague sin inocular | ninguna (enjuague: 18-11 y 27-11; ST: 14-10, 12-11, 17-11, 24-11, 25-11) | no se puede probar dentro de una fecha; solo exploración entre fechas |
+| ST vs enjuague inoculado | ninguna (inoculado: solo 27-11) | ídem |
+| ST vs mezcla | 17-11 y 24-11 | 6 pares, ninguno con p < 0,05 (p 0,10–0,75; razón 0,7–2,2) |
+| ST vs BPW | 12-11, 17-11, 24-11, 25-11 (ambos portaobjetos) | 20 de 25 comparaciones con p < 0,05 (razón mediana 3,1) |
+| Enjuague sin inocular vs inoculado | 27-11, ambos portaobjetos | 4 pares del mismo nivel, ninguno con p < 0,05 |
+
+**Enjuague sin inocular vs inoculado (27-11).** Hay dos niveles de amplitud: bajo (sin inocular 10⁷, A ≈ 0,03; inoculado 10⁶, A ≈ 0,04) y alto (10⁹ y 10⁸, A ≈ 0,37). El 99 % de la varianza (PC1) separa los niveles; la clase no aparece. A igual nivel: MirrIR bajo p = 0,057 (razón 2,0; el sin inocular tiene solo 3 espectros), MirrIR alto p = 0,17 (1,35), NORMAL bajo p = 0,46 (1,05), NORMAL alto p = 0,11 (1,77). Entre niveles la razón es 2,9–3,6 (p = 0,029, el mínimo posible). La diferencia inoculado − sin inocular no se repite entre los portaobjetos gemelos (coseno 0,49 en el nivel bajo y −0,36 en el alto) y en el nivel alto solo un 2–3 % de los números de onda supera 3 errores estándar. Con esto no se distingue el enjuague inoculado del sin inocular.
+
+![Enjuague](fig_clases_enjuague.png)
+
+**Mapa a nivel alto** (`clases_distancias_nivel_alto_*.csv`): los enjuagues del 27-11 (sin inocular 10⁹ e inoculado 10⁸) están a 1,3–1,8 entre sí y a 9,5–12 del enjuague del 18-11, y a 14–23 de todas las preparaciones de ST, EC y mezcla. La mezcla 10⁸ del mismo 27-11 está a 18–23 de ambos enjuagues, de modo que no es un efecto de fecha: el enjuague (matriz de pollo) se separa del cultivo puro, y la inoculación con Salmonella no se ve por encima de eso. Faltan datos para saber cuánta flora nativa tiene el enjuague inoculado.
+
+![Distancias](fig_clases_distancias_alto.png)
+
+**ST vs BPW no es específico de Salmonella.** El blanco tiene una amplitud 6–10 veces mayor que las preparaciones de baja concentración. E. coli frente al mismo blanco da 20 de 26 con p < 0,05 y el patrón (ST − BPW) se parece al (EC − BPW) con un coseno mediano de 0,99 (`clases_control_ST_EC_vs_blanco.csv`): lo que separa del blanco es «cultivo frente a medio», no la especie.
+
+![Resumen](fig_clases_resumen.png)
+
+**ST vs enjuague (exploratorio, entre fechas, `clases_cruce_fechas.csv`).** A nivel bajo, ST–enjuague sin inocular (distancia mediana 6,7 en MirrIR y 4,5 en NORMAL) no es mayor que ST–ST entre fechas (9,5 y 6,3) ni EC–EC (5,4 y 5,8). A nivel alto ST–enjuague es 16–21, frente a 7–13 de ST–ST (solo 1–2 pares). El efecto fecha no se puede separar de la clase porque ninguna fecha tiene ambas.
+
+**Salvedades.** Una sola preparación por clase y concentración en cada fecha; los dos portaobjetos de una fecha son gemelos, no réplicas independientes; el «nivel de amplitud» (A máx ≥ 0,2) es un criterio mío a posteriori; la concentración del enjuague sin inocular es un recuento de flora total (no Salmonella) y la del inoculado es el inóculo, por lo que el pareo a ≤ 1 log es nominal.
