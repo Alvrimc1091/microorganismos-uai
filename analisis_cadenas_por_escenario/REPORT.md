@@ -62,3 +62,12 @@ Cada figura: a) exactitud balanceada de las 44 cadenas × 8 rangos (sin correcci
 - El ranking elige el máximo entre 2 432 combinaciones por escenario: la cifra de la mejor siempre es optimista. Las cifras anidadas (0,92 y 0,96 en el escenario 1) son las que se pueden citar.
 - Con 4 o 5 fechas por estrato, un pliegue es un día entero de mediciones; una fecha atípica mueve mucho la exactitud.
 - Las conclusiones valen para estos protocolos y estos días. Para el escenario 2 y el 3 hacen falta más fechas, no más espectros por fecha.
+
+## Anexo: ST vs EC con calidad de señal (SNR) pareada
+
+Pregunta: ¿queda alguna diferencia entre *Salmonella* y *E. coli* cuando se controla la calidad de señal? Subconjunto: BPW, fechas 12-11, 17-11, 24-11 y 25-11 (366 espectros). Pareo: dentro de cada fecha y portaobjetos se dividió log10(SNR amida I) en 4 cuantiles y, en cada cuantil, se submuestreó la especie más abundante hasta igualar a la otra (286 espectros; medianas de log SNR por fecha y especie casi iguales, p. ej. 1,64 vs 1,67 el 25-11). Se evaluaron tres cadenas fijadas de antemano (A: vapor, SG15 d1, 1700–1600, SNV; C: vapor, SG11 d2, MSC, 1800–900; D: SG11 d2, 1900–900, SNV) con PCA(10)+LDA.
+
+- Entre fechas (dejar una fecha fuera): BA pareada 0,50 / 0,55 / 0,52 (A / C / D) frente a un nulo de 0,50 (permutando la especie por unidad dentro de fecha; 100 permutaciones, un solo pareo): p = 0,58 / 0,07 / 0,33. Sin pareo la BA fue 0,46 / 0,57 / 0,56 (`st_vs_ec_snr_pareado_observado.csv`). No hay separación de especies que se mantenga entre días.
+- Dentro de fecha (dejar una unidad archivo-tipo-concentración-portaobjetos fuera): BA 0,35 / 0,23 / 0,29, por debajo del nulo (0,41 / 0,39 / 0,38; `st_vs_ec_snr_pareado_permutaciones.csv`). Este esquema queda bajo 0,5 incluso con etiquetas permutadas, porque la unidad retenida se parece a la unidad de la otra especie medida en el mismo portaobjetos y concentración; la BA observada no supera el nulo (p ≥ 0,8). No se interpreta como señal.
+- Límite: el 24-11 tiene EC y ST a concentraciones disjuntas (EC 2, 4, 6, 8; ST 3, 5, 7, 9), así que ahí concentración y especie no se pueden separar. La permutación usó un solo pareo (semilla 0) y 100 permutaciones (p mínimo 0,0099).
+- Conclusión: controlando el SNR no aparece una diferencia ST/EC detectable con estas cadenas; con estos datos (4 fechas, 4 a 8 unidades por especie y fecha) tampoco se puede afirmar que no exista.
