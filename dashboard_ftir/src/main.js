@@ -640,6 +640,53 @@ const layoutBase = (title) => ({
 });
 const plotConfig = { responsive: true, displaylogo: false, toImageButtonOptions: { format: 'png', scale: 3, filename: 'ftir_clusters' } };
 
+
+/* ---------- elipses por grupo (2D) ---------- */
+const hexRgba = (h, a) => { const s = h.replace('#', ''); const v = s.length === 3 ? s.split('').map(c => c + c).join('') : s; return `rgba(${parseInt(v.slice(0, 2), 16)},${parseInt(v.slice(2, 4), 16)},${parseInt(v.slice(4, 6), 16)},${a})`; };
+// contorno (centro, ejes, ángulo) -> puntos del polígono
+function ellipsePath(cx, cy, a, b, th, n = 72) {
+  const xs = [], ys = [], c = Math.cos(th), s = Math.sin(th), f = 1 / Math.cos(Math.PI / n);   // vértices sobre la elipse ampliada: el polígono contiene a la elipse exacta
+  for (let k = 0; k <= n; k++) { const t = 2 * Math.PI * k / n, u = f * a * Math.cos(t), v = f * b * Math.sin(t); xs.push(cx + u * c - v * s); ys.push(cy + u * s + v * c); }
+  return { x: xs, y: ys };
+}
+// elipse de confianza normal: p = 0.683 / 0.95 (chi² con 2 g.l.: k = -2 ln(1-p))
+function confEllipse(P, p) {
+  const n = P.length; if (n < 3) return null;
+  let mx = 0, my = 0; for (const q of P) { mx += q[0]; my += q[1]; } mx /= n; my /= n;
+  let sxx = 0, syy = 0, sxy = 0; for (const q of P) { const dx = q[0] - mx, dy = q[1] - my; sxx += dx * dx; syy += dy * dy; sxy += dx * dy; }
+  sxx /= n - 1; syy /= n - 1; sxy /= n - 1;
+  const tr = sxx + syy, det = sxx * syy - sxy * sxy, d = Math.sqrt(Math.max(0, tr * tr / 4 - det));
+  const l1 = tr / 2 + d, l2 = tr / 2 - d; if (!(l2 > 1e-12 * Math.max(1, l1))) return null;      // puntos alineados: no hay elipse
+  const k = -2 * Math.log(1 - p), th = 0.5 * Math.atan2(2 * sxy, sxx - syy);
+  return ellipsePath(mx, my, Math.sqrt(k * l1), Math.sqrt(k * l2), th);
+}
+// elipse de área mínima que contiene todos los puntos (Khachiyan)
+function mveeEllipse(P) {
+  const n = P.length; if (n < 3) return null; const dd = 2;
+  let u = new Array(n).fill(1 / n), step = 1, it = 0;
+  const inv3 = M => { const [a, b, c, d, e, f, g, h, i] = M; const A = e * i - f * h, B = -(d * i - f * g), C = d * h - e * g, det = a * A + b * B + c * C; if (Math.abs(det) < 1e-14) return null;
+    return [A / det, -(b * i - c * h) / det, (b * f - c * e) / det, B / det, (a * i - c * g) / det, -(a * f - c * d) / det, C / det, -(a * h - b * g) / det, (a * e - b * d) / det]; };
+  while (step > 1e-6 && it++ < 3000) {
+    const M = new Array(9).fill(0);
+    for (let j = 0; j < n; j++) { const q = [P[j][0], P[j][1], 1], w = u[j]; for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) M[r * 3 + c] += w * q[r] * q[c]; }
+    const Mi = inv3(M); if (!Mi) return null;
+    let jm = 0, mm = -1;
+    for (let j = 0; j < n; j++) { const q = [P[j][0], P[j][1], 1]; let s = 0; for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) s += q[r] * Mi[r * 3 + c] * q[c]; if (s > mm) { mm = s; jm = j; } }
+    step = (mm - dd - 1) / ((dd + 1) * (mm - 1)); if (!(step > 0)) break;
+    u = u.map(w => w * (1 - step)); u[jm] += step;
+  }
+  let cx = 0, cy = 0; for (let j = 0; j < n; j++) { cx += u[j] * P[j][0]; cy += u[j] * P[j][1]; }
+  let sxx = 0, syy = 0, sxy = 0; for (let j = 0; j < n; j++) { const dx = P[j][0] - cx, dy = P[j][1] - cy; sxx += u[j] * dx * dx; syy += u[j] * dy * dy; sxy += u[j] * dx * dy; }
+  // A = inv(S)/2 -> semiejes = sqrt(2 * autovalores de S)
+  const tr = sxx + syy, det = sxx * syy - sxy * sxy, d = Math.sqrt(Math.max(0, tr * tr / 4 - det));
+  const l1 = tr / 2 + d, l2 = tr / 2 - d; if (!(l2 > 1e-12 * Math.max(1, l1))) return null;
+  // Khachiyan converge despacio: se ajusta la escala para garantizar que ningún punto quede fuera
+  let md = 0; for (let j = 0; j < n; j++) { const dx = P[j][0] - cx, dy = P[j][1] - cy; md = Math.max(md, (syy * dx * dx - 2 * sxy * dx * dy + sxx * dy * dy) / det); }
+  const sc = Math.sqrt(Math.max(1, md / dd));
+  return ellipsePath(cx, cy, sc * Math.sqrt(2 * l1), sc * Math.sqrt(2 * l2), 0.5 * Math.atan2(2 * sxy, sxx - syy));
+}
+function groupEllipse(P, mode) { return mode === 'mvee' ? mveeEllipse(P) : confEllipse(P, mode === 'c68' ? 0.6827 : 0.95); }
+
 const SYM3 = { circle: 'circle', square: 'square', diamond: 'diamond', 'triangle-up': 'diamond-open', x: 'x', cross: 'cross', star: 'square-open', hexagon: 'circle-open', 'triangle-down': 'diamond-open', pentagon: 'square-open', 'x-thin-open': 'x' };
 const dimsOf = R => R.method === 'pca' ? (parseInt($('dims').value, 10) === 3 ? 3 : 2) : (R.dims === 3 ? 3 : 2);
 let P3 = null;
@@ -682,6 +729,14 @@ function render(partial, keepPick) {
     const pal = paletteFor(cats, ['concentracion', 'replica'].includes(cBy) && !$('color2').value);
     const symLabs = sBy ? sel.map(s => String(s[sBy] ?? '')) : sel.map(() => '');
     const symCats = [...new Set(symLabs)].sort(); const sym = {}; symCats.forEach((c, i) => sym[c] = SYMBOLS[i % SYMBOLS.length]);
+    if ($('ell').checked && !D3) {
+      for (const c of cats) {
+        const P = []; labs.forEach((l, i) => { if (l === c) P.push([xs[i], ys[i]]); });
+        const path = groupEllipse(P, $('ellMode').value); if (!path) continue;
+        traces.push({ x: path.x, y: path.y, type: 'scatter', mode: 'lines', fill: 'toself', fillcolor: hexRgba(pal[c], +$('ellOp').value), line: { color: hexRgba(pal[c], 0.55), width: 1 },
+          hoverinfo: 'skip', showlegend: false, legendgroup: c, name: 'elipse ' + c, cliponaxis: true });
+      }
+    }
     for (const c of cats) for (const sc of symCats) {
       const ids = []; labs.forEach((l, i) => { if (l === c && symLabs[i] === sc) ids.push(i); });
       if (!ids.length) continue;
@@ -946,7 +1001,7 @@ $('resetBtn').addEventListener('click', () => { idbDel('data').catch(() => {}); 
 $('runBtn').addEventListener('click', run);
 $('stopBtn').addEventListener('click', () => { state.stop = true; });
 $('method').addEventListener('change', toggleBoxes);
-for (const id of ['colorBy', 'color2', 'symBy', 'msize', 'mop', 'pcx', 'pcy']) $(id).addEventListener('input', () => { render(); if (['colorBy', 'color2'].includes(id)) renderSpectra(); });
+for (const id of ['colorBy', 'color2', 'symBy', 'msize', 'mop', 'pcx', 'pcy', 'ell', 'ellMode', 'ellOp']) $(id).addEventListener('input', () => { render(); if (['colorBy', 'color2'].includes(id)) renderSpectra(); });
 $('specMode').addEventListener('input', renderSpectra);
 $('loadPC').addEventListener('input', renderLoad);
 $('csvOut').addEventListener('click', exportCSV);
@@ -960,4 +1015,4 @@ document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () =>
 }));
 state.blocks = PRESETS.d2snv(); renderBlocks(); toggleBoxes(); fillSelectors(); refreshAuto();
 restoreSaved();
-window.__ftir = { state, selected, run, loadFiles, loadMeta, setBlocks, PRESETS, adviceList, previewOutliers, vaporModel }; // para pruebas
+window.__ftir = { state, selected, groupEllipse, run, loadFiles, loadMeta, setBlocks, PRESETS, adviceList, previewOutliers, vaporModel }; // para pruebas

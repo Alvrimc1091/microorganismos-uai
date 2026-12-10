@@ -164,6 +164,9 @@ input.autoOn{background:#f1f5f9;color:#475467}
     <label><span>Forma por</span><select id="symBy" class="cfg"></select></label>
     <label><span>Tamaño</span><input type="range" id="msize" class="cfg" min="3" max="16" value="8"></label>
     <label><span>Opacidad</span><input type="range" id="mop" class="cfg" min="0.2" max="1" step="0.05" value="0.85"></label>
+    <label class="inl" title="Dibuja una elipse semitransparente por cada grupo de color (en 2D), debajo de los puntos. Necesita al menos 3 puntos por grupo."><input type="checkbox" id="ell" class="cfg"><span>Elipses por grupo de color</span></label>
+    <label><span>Elipse: cubre</span><select id="ellMode" class="cfg"><option value="c68">68 % (± 1 desv., normal)</option><option value="c95" selected>95 % (normal)</option><option value="mvee">todos los puntos del grupo</option></select></label>
+    <label><span>Elipse: relleno</span><input type="range" id="ellOp" class="cfg" min="0.05" max="0.4" step="0.01" value="0.14"></label>
     <label><span>Eje X (PCA)</span><select id="pcx" class="cfg"></select></label>
     <label><span>Eje Y (PCA)</span><select id="pcy" class="cfg"></select></label>
     <label><span>Eje Z (PCA, sólo 3D)</span><select id="pcz" class="cfg"></select></label>
