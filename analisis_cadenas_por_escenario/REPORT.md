@@ -214,3 +214,54 @@ Regresión PLS (3 componentes) de la concentración nominal sobre los promedios 
 - **Pero lo impulsan las unidades de señal fuerte.** Sin ellas (52 unidades, conc ≤ 7), el RMSE no mejora al promedio (cociente 0,99–1,60); sólo quedan correlaciones débiles (ρ 0,09–0,39).
 - Las 11 unidades fuertes vienen de tres fechas. Las de concentración 8–9 tienen A máx ≈ 0,34–0,38 en 14-10 y 24-11, pero también hay unidades fuertes a concentración 2, 5, 6 y 7 (24-11, 12-11), de modo que la amplitud no es función simple de la concentración nominal (Spearman A máx–concentración por fecha entre −0,27 y 0,82). Una unidad de E. coli 12-11 a 10⁶ tiene A máx 1,06 y conviene revisarla.
 - **Lectura:** con este protocolo el espectro distingue las concentraciones más altas (≈10⁸–10⁹ nominal) del resto, pero no calibra por debajo de eso. Un límite de detección aproximado de ~10⁸ UFC/mL nominal es lo que sostienen estos datos; el real puede ser menor, pero no se ve aquí. El error de predicción (≥ 1,5 log) es mayor que la incertidumbre de ±1 de la concentración nominal.
+
+## Anexo: calidad de los espectros y valores extremos
+
+Se revisaron los 404 espectros de ST y EC con cuatro marcas: **F1** amplitud de un espectro más de 3 veces distinta de la mediana de su unidad (n ≥ 3); **F2** A máx > 0,5; **F3** ruido (2000–2200 cm⁻¹) sobre Q3 + 3·IQR; **F4** CO₂ con z robusto > 4 dentro de la fecha (`espectros_marcados_calidad.csv`).
+
+- Quedan marcados **38 espectros**: 36 por F1 y 8 por F2 (se solapan); **ninguno por ruido ni por CO₂**. Los extremos de F2 son, entre otros, E. coli 10⁶ MirrIR del 12-11 (1,38 y 1,06), ST 10⁷ NORMAL del 24-11 (1,73), EC 10⁴ NORMAL del 24-11 (1,54) y ST 10⁵ NORMAL del 24-11 (1,00).
+- La cantidad depositada varía más de 3 veces entre puntos de una misma preparación en muchas preparaciones: la amplitud de un espectro suelto es poco fiable.
+
+**Efecto de descartarlos sobre ST vs EC** (200 permutaciones por preparación dentro de fecha; 63 unidades base, 63 sin los 8 extremos de F2, 60 sin los 38; `calidad_efecto_de_excluir.csv`):
+
+- *Entre fechas:* BA 0,46–0,53 en los tres casos, ninguno con p < 0,05 (p 0,29–0,72). No cambia.
+- *Mismo día, otra concentración:* **inestable.** Base BA 0,50–0,62 (p 0,065–0,37). Sin los 8 extremos sube a C 0,65 (p = 0,015), D 0,62 (p = 0,045) y F 0,68 (p = 0,015); sin los 38 baja a A 0,58 (p = 0,045) y p 0,07–0,23 en las demás.
+- Que el resultado "borderline" aparezca o desaparezca según qué espectros se saquen, con un desplazamiento de ±0,05–0,12 de BA, es la señal de que **no hay una separación robusta de especies**; no debe leerse el p = 0,015 como hallazgo (son varias cadenas y esquemas de exclusión probados, sin corrección por comparaciones múltiples).
+
+**Efecto sobre el PLS de concentración** (ST + EC juntos): la cadena C resiste (cociente de RMSE 0,73 → 0,76–0,77; ρ 0,57 → 0,45–0,51; p de ρ ≤ 0,03). La cadena D pierde la señal al descartar los 38 (ρ 0,60 → 0,22; p = 0,17): **parte de la predicción depende de las unidades extremas.**
+
+**Salvedades:** los umbrales (×3, 0,5) son una elección razonable pero propia; las marcas no prueban que el espectro sea defectuoso (un depósito grueso es real) sino que no es representativo de su unidad.
+
+## Anexo: ¿la banda de ~1060 cm⁻¹ viene del medio?
+
+Hipótesis: es el fosfato del BPW (agua peptonada tamponada, con fosfato y peptona). Si lo fuera, los blancos en suero fisiológico (SF, sin fosfato ni peptona) deberían tener la banda mucho más débil, y las muestras en SF también. Banda = máx(1030–1100) − media(1200–1300), en espectros crudos (`banda_1060_por_medio_fecha_portaobjetos.csv`, `banda_1060_medio_comparaciones.csv`).
+
+![Banda 1060 y medio](fig_banda_1060_medio.png)
+
+*(a) Promedios del 14-10 (MirrIR) por grupo. (b) Forma entre 950 y 1250 cm⁻¹, escalada a 0–1. (c) Altura de la banda en todas las fechas (raya = mediana; valores < 10⁻³ recortados).*
+
+- **Los blancos de SF están casi vacíos** (A máx 0,003–0,019; altura de la banda 0,003–0,006), mientras que los blancos de BPW tienen A máx 0,25–0,50 y banda de 0,12–0,28.
+- **Las muestras en SF sí tienen la banda**, 6–10 veces más fuerte que su blanco de SF: mediana 0,036 vs 0,003 el 08-10 (p = 0,052; n = 20 vs 2) y 0,030 vs 0,006 el 14-10 (p = 0,60; n = 9 vs 3, poca potencia). Con una sola fecha y pocos blancos es **indicio, no prueba.**
+- **A igual fecha y portaobjetos (14-10, MirrIR) la banda es igual de grande en relación con la amida I** en BPW y SF: fracción de la banda sobre A máx 0,852 vs 0,855 (p = 0,86), cociente 1060/1640 de 2,6 vs 2,0 (p = 0,16), posición del máximo 1058,7 vs 1056,8 cm⁻¹ (p = 0,21). Sólo la altura absoluta difiere (0,045 vs 0,030; p = 0,022).
+- **La forma de las muestras no es la del blanco de BPW:** posición del máximo 1054,9 vs 1064,5 cm⁻¹, fracción de A máx 0,96 vs 0,57 y cociente 1060/1640 de 1,56 vs 0,83 (p ≈ 0 en todos, todas las fechas). Las muestras en SF no se distinguen de las de BPW (p 0,25–0,75).
+- **No es específica del portaobjetos:** la fracción de la banda entre MirrIR y NORMAL cambia de signo según la fecha (p. ej. 0,57 vs 0,87 el 12-11; 1,12 vs 0,80 el 24-11).
+
+**Lectura:** la banda **no se explica por el fosfato del BPW**; aparece también con SF, con otra posición y proporción que el blanco de BPW, y no depende del portaobjetos. Es compatible con un origen en el material depositado (fosfodiéster o polisacárido de la célula o de su matriz), pero **eso no está probado**: faltan blancos de SF en más fechas y portaobjetos y un depósito sin células con el mismo procedimiento. Un blanco de SF del 17-11 (NORMAL, n = 2) tiene A máx 0,87 con amida I de 0,008: parece un artefacto o contaminación y debería repetirse.
+
+## Anexo: calibración univariada de la amplitud contra la concentración
+
+Se usó la absorbancia máxima (1800–900 cm⁻¹) de los 400 espectros ST/EC con concentración nominal (6 fechas, 41 preparaciones, 67 portaobjetos). Código: `ftir_calibracion_amplitud.py`.
+
+![Calibración de amplitud](fig_calibracion_amplitud.png)
+
+*(a) Un punto por espectro, color por fecha; mediana por concentración y ajuste con quiebre. (b) 24-11, mediana y percentiles 10–90 por especie (se omiten los extremos de 1,0–1,7). (c) Reparto de la varianza de log₁₀ A.*
+
+- **Modelo mixto** log₁₀ A ~ concentración + (1 | fecha) + (1 | preparación): pendiente 0,047 ± 0,023 log A por log UFC/mL (p = 0,054) y **R² marginal 4 %.** Con una pendiente lineal única, la concentración casi no explica la amplitud.
+- **Reparto de la varianza** (modelo nulo, `calibracion_componentes_varianza.csv`): fecha 2 %, preparación 32 %, portaobjetos dentro de la preparación 13 %, **réplica 53 %.** El punto de depósito domina y la fecha casi no cuenta.
+- **La amplitud es plana de 10¹ a 10⁷ y salta en 10⁸–10⁹.** Medianas de log₁₀ A entre −1,26 y −1,49 (A ≈ 0,035–0,055) para concentración 1–7 y −0,46 (A ≈ 0,35) para 8 y 9. Pendiente restringida a concentración ≤ 7: 0,013 ± 0,018 (nula).
+- **Ajuste con quiebre:** plano a A = 0,045 hasta c₀ = 6,75 y pendiente 0,31 log A por log UFC/mL después (mejora de AIC de 58 respecto de la recta plana). **Intervalo (bootstrap por preparación, 1000 réplicas): c₀ 3–8,25 (mediana 6,75); P(c₀ ≥ 7) = 0,41.**
+- **Límite de detección aproximado** (plateau + 3 DE del tramo plano, DE = 0,35 log): **≈ 10¹⁰ UFC/mL nominal (IC95 % 8,5–25,7; 12 % de las réplicas sin cruce).** Está **por encima del máximo ensayado (9)**, de modo que es una extrapolación, no una medición. El criterio "~10⁸" que usábamos corresponde a donde se ve el salto, no a un límite de detección estadístico.
+- **Todo descansa en una fecha.** Sin el 24-11 el quiebre desaparece (c₀ = 3, pendiente −0,006); sin cualquiera de las otras fechas es estable (c₀ = 6,75; LOD 9,4–10,8). En el 24-11, E. coli 10⁸ y Salmonella 10⁹ tienen A máx casi idéntica (0,343 y 0,351, rango 0,30–0,45): **es una meseta alta, no una rampa.** El 08-10 ST 10⁹ tiene 0,004 (n = 1) y el 14-10 ST 10⁹ 0,138 (n = 6, rango 0,007–0,48).
+- **¿Concentración o cantidad depositada?** Los datos se parecen más a lo segundo. Por debajo de 10⁷ no hay relación (Spearman por fecha −0,26 a 0,22, salvo 0,53 en el 24-11 por los puntos de 10⁸–10⁹), la réplica explica más de la mitad de la varianza y aparecen A máx de 1,0–1,7 en concentraciones de 10⁴–10⁷. Pero un mismo nivel alto (≈ 0,35) en 12 espectros de 10⁸ y 12 de 10⁹, con rango estrecho, sugiere también **un depósito de capa gruesa más o menos saturado**, no lineal con la concentración. Con estos datos no se puede separar ambos, porque la cantidad depositada no se midió.
+
+**Salvedades:** la concentración nominal es ±1 log, lo que aplana cualquier pendiente (atenuación); con 6 fechas, un solo día sostiene el quiebre, y el IC del LOD es muy ancho. Para calibrar de verdad hacen falta varias fechas con 10⁷–10⁹ y una medida del depósito (peso, área o amida I sobre una banda interna), idealmente con un blanco de medio **sin células** por portaobjetos.
