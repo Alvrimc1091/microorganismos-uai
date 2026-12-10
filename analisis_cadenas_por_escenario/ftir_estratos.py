@@ -40,3 +40,46 @@ def test_estrato(X, cn, sp, exact=False):
         if not np.isnan(a): nul.append(a)
     nul = np.array(nul)
     return dict(acc=obs, p=float(np.mean(nul >= obs - 1e-12)), n_pares_prueba=len(det), n_asignaciones=len(nul), nulo_media=float(nul.mean())), det
+
+
+def _fecha_means(X, fechas, cn, sp, exact):
+    """Por fecha: diferencia media ST-EC de sus pares (cada fecha pesa igual) y las diferencias de cada par."""
+    out = {}
+    for f in np.unique(fechas):
+        k = np.where(fechas == f)[0]
+        pr = make_pairs(cn[k], sp[k], 1.0, exact)
+        if not pr: continue
+        D = np.array([X[k[a]] - X[k[b]] for a, b in pr])
+        out[f] = (D.mean(0), D)
+    return out
+
+
+def cross_date(X, fechas, cn, sp, exact=False):
+    """Deja una fecha fuera: patrón = promedio (entre fechas) de la diferencia media ST-EC de las demás; prueba en los pares de la fecha retenida.
+    Devuelve (exactitud media por fecha, dict fecha -> exactitud, nº de pares de prueba)."""
+    fm = _fecha_means(X, fechas, cn, sp, exact); res = {}
+    for f, (_, D) in fm.items():
+        tr = [m for g, (m, _) in fm.items() if g != f]
+        if not tr: continue
+        w = np.mean(tr, axis=0); s = D @ w
+        res[f] = float(np.mean(np.where(s > 0, 1.0, np.where(s == 0, 0.5, 0.0))))
+    if not res: return np.nan, res
+    return float(np.mean(list(res.values()))), res
+
+
+def perm_species_by_date(sp, fechas, rng):
+    s2 = sp.copy()
+    for f in np.unique(fechas):
+        k = np.where(fechas == f)[0]; s2[k] = rng.permutation(sp[k])
+    return s2
+
+
+def test_cross_date(X, fechas, cn, sp, exact=False, N=2000, seed=5):
+    obs, per = cross_date(X, fechas, cn, sp, exact)
+    if np.isnan(obs) or len(per) < 2: return dict(acc=np.nan, p=np.nan, n_fechas=len(per), nulo_media=np.nan), per
+    rng = np.random.default_rng(seed); nul = []
+    for _ in range(N):
+        a, _p = cross_date(X, fechas, cn, perm_species_by_date(sp, fechas, rng), exact)
+        if not np.isnan(a): nul.append(a)
+    nul = np.array(nul)
+    return dict(acc=obs, p=float((1 + np.sum(nul >= obs - 1e-12)) / (1 + len(nul))), n_fechas=len(per), nulo_media=float(nul.mean())), per

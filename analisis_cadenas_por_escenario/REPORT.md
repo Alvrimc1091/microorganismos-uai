@@ -335,3 +335,33 @@ Como las medidas son por ATR (dato aportado por el usuario; no verificado en los
 **Lectura:** con las reglas de comparación estrictas **no se encuentra un patrón de ST vs EC que se sostenga dentro de una misma fecha**, y el diseño no permite descartarlo tampoco: la mayoría de los estratos son demasiado pequeños para ser informativos.
 
 **Salvedades:** preparación = promedio de espectros con A máx ≥ 0,03 y blanco disponible (la misma selección que antes); el patrón es una dirección de diferencia de medias, no un clasificador ajustado (con 2–7 pares es lo razonable); los pares de un mismo estrato comparten preparaciones, por lo que el p exacto se calculó reasignando las etiquetas de las preparaciones y no los pares; los dos portaobjetos de una misma fecha son gemelos (misma preparación), no réplicas independientes.
+
+## Anexo: ST vs EC entre fechas, dentro del mismo portaobjetos y medio (etapa 2)
+
+**Diseño.** Después de la etapa 1 (dentro de una fecha), el patrón se entrena con los pares ST–EC de las otras fechas y se prueba en los pares de la fecha retenida, **siempre con el mismo portaobjetos y medio** y con pares a ≤ 1 log dentro de cada fecha (así el desfase entre fechas se cancela dentro del par). Cada fecha pesa igual en el patrón. El estadístico es la exactitud media por fecha retenida; el nulo reasigna la especie entre las preparaciones de cada fecha (2000 permutaciones, rehaciendo los pares). Solo hay estrato entre fechas con BPW: MirrIR y NORMAL, 4 fechas cada uno (12-11, 17-11, 24-11, 25-11); SF existe solo el 08-10 y el 14-10 no tiene EC. Código `ftir_estratos.py` (`cross_date`); resultados en `entre_fechas_estratos_resultados.csv`, `entre_fechas_estratos_robustez.csv` y `entre_fechas_estratos_pares_detalle.csv`.
+
+![Pares entre fechas](fig_entre_fechas_pares.png)
+
+*Cada punto es un par ST–EC de la fecha retenida (cadena D); azul = el patrón de las otras fechas lo clasifica bien.*
+
+**Resultado principal** (16 combinaciones: 2 portaobjetos × 4 cadenas × 2 tipos de pares):
+
+| Portaobjetos | Pares | Cadena D | E1 + ATR | E2 + ATR | Cadena F |
+|---|---|---|---|---|---|
+| MirrIR | dif. ≤ 1 log | 0,76 (p 0,087) | 0,76 (p 0,099) | 0,44 (p 0,61) | 0,54 (p 0,42) |
+| MirrIR | misma concentración | 0,89 (p 0,10) | 0,89 (p 0,099) | 0,64 (p 0,42) | 0,44 (p 0,58) |
+| NORMAL | dif. ≤ 1 log | 0,63 (p 0,28) | 0,67 (p 0,26) | 0,77 (p 0,098) | 0,45 (p 0,60) |
+| NORMAL | misma concentración | 0,75 (p 0,30) | 0,75 (p 0,29) | 0,75 (p 0,31) | 0,67 (p 0,39) |
+
+- **Ninguna combinación llega a p < 0,05** (mínimo 0,087).
+- **MirrIR (cadenas D y E1 + ATR) es la única línea que se repite:** 16 de 22 pares bien con la cadena D, y acierto por encima de 0,5 en las 4 fechas (0,60; 1,0; 0,57; 0,88). Con pares de **la misma concentración** acierta 8 de 9 (0,89), lo que quita la confusión con la concentración, pero con solo 9 pares el p es ≈ 0,09–0,10.
+- **NORMAL no lo reproduce:** 9 de 20 pares bien con la cadena D, con 24-11 y 25-11 bajo 0,5 y errores sistemáticos cuando el EC es más concentrado que el ST (0 de 5 pares).
+- **Confusión parcial con la concentración:** en MirrIR el patrón acierta 0,71 si el ST es más concentrado y 0,50 si lo es menos; la mayor parte del acierto viene de los pares de igual concentración (0,89).
+
+**Sensibilidad a los espectros extremos** (`entre_fechas_estratos_robustez.csv`). Sin los 8 espectros con A máx > 0,5, MirrIR sube a BA 0,85 con p = 0,016 (cadena D) y 0,021 (E1 + ATR), y sin los 38 marcados queda en p = 0,10 (D) y 0,020 (E1 + ATR); con pares de la misma concentración llega a 1,00 (9 de 9) con p = 0,07–0,10. En NORMAL ningún caso baja de p = 0,14.
+
+**Lectura:** hay una **pista en MirrIR con BPW** (acierto consistente en las 4 fechas, 8 de 9 con la misma concentración y p ≈ 0,02 si se quitan los extremos), que **no aparece en NORMAL** y que **no se puede considerar un hallazgo todavía**: el p de la prueba definida de antemano es 0,087; las exclusiones se probaron después de ver los resultados y en este conjunto ya cambiaron antes otros resultados; se han mirado unas 40 combinaciones sin corregir; y 4 fechas con 2–4 preparaciones por especie son muy pocas. Que NORMAL, con las mismas preparaciones, no lo muestre pide cautela: si la señal fuera de especie, debería verse en ambos (a menos que el portaobjetos la modifique).
+
+**Qué la confirmaría:** más fechas con MirrIR y BPW, con ≥ 5–6 pares de la misma concentración por fecha, y fijar de antemano la cadena (D o E1 + ATR), el tipo de par y el criterio de exclusión; con eso el mismo análisis tendría potencia para decidir.
+
+**Salvedades:** MirrIR y NORMAL de una misma fecha son preparaciones gemelas, no réplicas independientes, así que no se pueden sumar sus evidencias; el p se calcula reasignando especie entre preparaciones dentro de cada fecha; el patrón es una dirección de diferencia de medias, sin parámetros ajustados.
