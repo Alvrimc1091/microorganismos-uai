@@ -84,3 +84,29 @@ Pareo 1:1 dentro de cada fecha y portaobjetos (algoritmo húngaro): una ST con u
 | idéntica | LSO | 0,447 | 0,526 | 0,520 | 0,50 | 0,86 / 0,31 / 0,36 |
 
 Ninguna combinación supera el nulo con p < 0,05 (la más cercana, LOGO con concentraciones idénticas, cadena A: 0,055; son 12 pruebas sin corrección por multiplicidad). Los pareos repetidos con distinta semilla dan el mismo conjunto, así que no aportan réplicas independientes. Archivos: `st_vs_ec_pareado_conc_snr_observado.csv`, `st_vs_ec_pareado_conc_snr_permutaciones.csv`.
+
+## Anexo: la banda de ~1060 cm⁻¹ y excluir 900–1250 cm⁻¹
+
+**Caso de los 20 espectros** (ST, 2511, MirrIR, 10² y 10³; cadena SG11 d2, 1900–900, SNV, sin vapor). PC1 explica 0,89 de la varianza y su carga está casi toda en 900–1100 cm⁻¹. PC1 no se relaciona con la concentración (promedios +0,01 y −0,01) ni con el número de réplica (ρ = 0,03). Sí con la altura de la banda de ~1060 sobre su valle local (ρ = −0,95), con la altura de amida I (−0,97) y, algo menos, con la profundidad del valle de 1200–1300 (−0,85); banda y valle covarían (ρ = 0,77). En 2511-MirrIR la dispersión de la razón banda/amida I es igual en blancos (0,51) y en muestras (EC 0,51; ST 0,44), es decir, esa variación no es propia de los microorganismos.
+
+| Rango (SG11 d2 + SNV) | var. PC1 | ARI de 2 grupos vs grupo de banda | ARI vs concentración | ρ(PC1, concentración) |
+|---|---|---|---|---|
+| 1900–900 | 0,89 | 1,00 | −0,04 | 0,02 |
+| 1800–1250 | 0,49 | 0,06 | 0,13 | 0,40 |
+| 1800–1300 | 0,48 | 0,06 | 0,13 | 0,40 |
+| 1700–1300 | 0,50 | 0,06 | 0,13 | 0,42 |
+| 1700–1500 | 0,56 | 0,06 | 0,13 | 0,19 |
+
+Al excluir 900–1250 los dos grupos desaparecen y PC1 deja de dominar, pero aparece sólo una relación débil con la concentración (ρ ≈ 0,4, n = 20, sin prueba de significación).
+
+**Escenarios** (validación dejando una fecha fuera, PCA(10)+LDA; permutación por unidad dentro de fecha, 200 permutaciones; archivos `rangos_sin_zona_900_1250_*.csv`):
+
+| Escenario | 1900–900 | 1800–1250 | 1800–1300 | 1700–1300 | 1300–900 |
+|---|---|---|---|---|---|
+| S1 MirrIR (blanco vs microorganismo), BA | 0,884 | 0,894 | 0,894 | 0,894 | 0,846 |
+| S1 NORMAL, BA | 0,895 | 0,975 | 0,975 | 0,975 | 0,962 |
+| S4 ST vs EC, BA | 0,560 | 0,544 | 0,540 | 0,542 | 0,537 |
+
+Todas las S1 quedan sobre el nulo (≈ 0,50; p = 0,005, el mínimo posible); las S4 no (p entre 0,06 y 0,18). La silueta por clase en S1 sube al excluir 900–1250 (MirrIR 0,56 → 0,68; NORMAL 0,62 → 0,74) y la silueta por fecha baja (−0,07 → −0,18), pero cada fecha tiene una sola unidad de blanco, así que no se puede afirmar que la diferencia entre rangos sea real.
+
+**Advertencia sobre S1:** las muestras tienen una absorbancia máxima de ~0,03–0,06 y los blancos de ~0,3–0,4 (6 a 8 veces más). Un clasificador con sólo log(A máx) alcanza BA 0,82 (MirrIR) y 0,67 (NORMAL) entre fechas, así que parte importante de la separación de S1 es cantidad de material depositado y no necesariamente presencia del microorganismo. Corrección de método: en la primera versión de esta prueba los blancos quedaron sin unidad asignada (la concentración vacía producía una cadena nula), por eso se rehízo.
