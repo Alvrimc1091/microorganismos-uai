@@ -69,5 +69,18 @@ Pregunta: ¿queda alguna diferencia entre *Salmonella* y *E. coli* cuando se con
 
 - Entre fechas (dejar una fecha fuera): BA pareada 0,50 / 0,55 / 0,52 (A / C / D) frente a un nulo de 0,50 (permutando la especie por unidad dentro de fecha; 100 permutaciones, un solo pareo): p = 0,58 / 0,07 / 0,33. Sin pareo la BA fue 0,46 / 0,57 / 0,56 (`st_vs_ec_snr_pareado_observado.csv`). No hay separación de especies que se mantenga entre días.
 - Dentro de fecha (dejar una unidad archivo-tipo-concentración-portaobjetos fuera): BA 0,35 / 0,23 / 0,29, por debajo del nulo (0,41 / 0,39 / 0,38; `st_vs_ec_snr_pareado_permutaciones.csv`). Este esquema queda bajo 0,5 incluso con etiquetas permutadas, porque la unidad retenida se parece a la unidad de la otra especie medida en el mismo portaobjetos y concentración; la BA observada no supera el nulo (p ≥ 0,8). No se interpreta como señal.
-- Límite: el 24-11 tiene EC y ST a concentraciones disjuntas (EC 2, 4, 6, 8; ST 3, 5, 7, 9), así que ahí concentración y especie no se pueden separar. La permutación usó un solo pareo (semilla 0) y 100 permutaciones (p mínimo 0,0099).
+- Corrección (la concentración nominal es aproximada, ±1 log): el 24-11 no tiene concentraciones realmente disjuntas (EC 2, 4, 6, 8; ST 3, 5, 7, 9 caen dentro de ±1), así que el pareo anterior, que sólo igualaba SNR, se rehízo igualando también concentración (ver abajo). La permutación usó un solo pareo (semilla 0) y 100 permutaciones (p mínimo 0,0099).
 - Conclusión: controlando el SNR no aparece una diferencia ST/EC detectable con estas cadenas; con estos datos (4 fechas, 4 a 8 unidades por especie y fecha) tampoco se puede afirmar que no exista.
+
+### Pareo por concentración (±1) y SNR
+
+Pareo 1:1 dentro de cada fecha y portaobjetos (algoritmo húngaro): una ST con una EC cuya concentración nominal difiera ≤ 1 log y cuyo log10 SNR difiera ≤ 0,2. Quedan 326 de 366 espectros. En 11-24 los pares siguen siendo ST = EC + 1 en promedio (5,0 vs 6,0), dentro de la tolerancia pero sistemático; por eso se repitió con concentraciones idénticas (226 espectros: 12-11, 17-11 y 25-11; el 24-11 queda fuera). Validación: entre fechas (LOGO) y dentro de fecha entrenando con un portaobjetos y probando en el otro (LSO). Nulo: especie permutada por unidad dentro de fecha, 200 permutaciones. La concentración nominal sola da BA 0,50 (LOGO) y 0,49 (LSO) en el conjunto pareado.
+
+| Pareo | Esquema | BA A | BA C | BA D | nulo (media) | p (A / C / D) |
+|---|---|---|---|---|---|---|
+| ±1 | LOGO | 0,500 | 0,517 | 0,528 | 0,50 | 0,52 / 0,38 / 0,28 |
+| ±1 | LSO | 0,513 | 0,560 | 0,553 | 0,50 | 0,40 / 0,09 / 0,15 |
+| idéntica | LOGO | 0,560 | 0,546 | 0,520 | 0,50 | 0,055 / 0,11 / 0,34 |
+| idéntica | LSO | 0,447 | 0,526 | 0,520 | 0,50 | 0,86 / 0,31 / 0,36 |
+
+Ninguna combinación supera el nulo con p < 0,05 (la más cercana, LOGO con concentraciones idénticas, cadena A: 0,055; son 12 pruebas sin corrección por multiplicidad). Los pareos repetidos con distinta semilla dan el mismo conjunto, así que no aportan réplicas independientes. Archivos: `st_vs_ec_pareado_conc_snr_observado.csv`, `st_vs_ec_pareado_conc_snr_permutaciones.csv`.
