@@ -175,13 +175,43 @@ function syncBlank() {
   const has = state.filters.tipo && state.fcb.tipo && state.fcb.tipo['Blanco'];
   $('qBlank').disabled = !has; $('qBlank').checked = has ? state.filters.tipo.has('Blanco') : false;
 }
+/* umbral de absorbancia mínima: descarta espectros con Q_Amax < umbral (los blancos pueden quedar exentos) */
+function aMinValue() { const v = parseFloat($('aMin').value); return isFinite(v) && v > 0 ? v : 0; }
+function passAmin(s, thr) {
+  if (!(thr > 0)) return true;
+  if ($('aMinBl').checked && s.tipo === 'Blanco') return true;
+  return !(s.Q_Amax < thr);          // sin dato (NaN) no se descarta
+}
+function passFilters(s) { return !state.excluded.has(s.__i) && Object.entries(state.filters).every(([c, set]) => set.has(s[c] === undefined ? '' : String(s[c]))); }
 function selected() {
-  return state.spectra.filter(s => !state.excluded.has(s.__i) && Object.entries(state.filters).every(([c, set]) => set.has(s[c] === undefined ? '' : String(s[c]))));
+  const thr = aMinValue();
+  return state.spectra.filter(s => passFilters(s) && passAmin(s, thr));
+}
+const AH = { max: 1.2, w: 0.02 };
+function renderAmin() {
+  const thr = aMinValue(); const info = $('aMinInfo'), div = $('aHist');
+  if (!state.spectra.length) { info.textContent = thr ? `Umbral ${thr} (sin datos cargados).` : 'Umbral desactivado (0).'; if (div.data) Plotly.purge('aHist'); return; }
+  const pool = state.spectra.filter(passFilters); const nb = Math.round(AH.max / AH.w); const cnt = new Array(nb).fill(0);
+  for (const s of pool) { const a = s.Q_Amax; if (!isFinite(a)) continue; cnt[Math.max(0, Math.min(nb - 1, Math.floor(a / AH.w)))]++; }
+  if (thr) {
+    const drop = pool.filter(s => !passAmin(s, thr)); const by = {}; for (const s of drop) by[s.tipo ?? ''] = (by[s.tipo ?? ''] || 0) + 1;
+    const txt = Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k || '(sin tipo)'} ${v}`).join(', ');
+    info.textContent = `Con A máx ≥ ${thr}: se descartan ${drop.length} de ${pool.length} espectros${drop.length ? ' (' + txt + ')' : ''}.`;
+  } else info.textContent = `Umbral desactivado (0). A máx de los ${pool.length} espectros que pasan los demás filtros: mediana ${(() => { const v = pool.map(s => s.Q_Amax).filter(isFinite).sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)].toFixed(3) : '–'; })()}.`;
+  const xs = cnt.map((_, i) => +(i * AH.w + AH.w / 2).toFixed(4));
+  const colors = xs.map(x => (thr && x + AH.w / 2 <= thr + 1e-9) ? '#c9ccd1' : '#1f6feb');
+  const lay = { height: 96, margin: { l: 28, r: 6, t: 4, b: 24 }, bargap: 0.05, showlegend: false, xaxis: { title: { text: 'A máx (1800–900 cm⁻¹)', font: { size: 10 }, standoff: 2 }, range: [0, AH.max], tickfont: { size: 9 } }, yaxis: { tickfont: { size: 9 }, automargin: true },
+    shapes: thr ? [{ type: 'line', x0: thr, x1: thr, yref: 'paper', y0: 0, y1: 1, line: { color: '#c0392b', width: 1.5 } }] : [], paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)' };
+  Plotly.react('aHist', [{ type: 'bar', x: xs, y: cnt, width: AH.w * 0.95, marker: { color: colors }, hovertemplate: 'A máx %{x:.2f}: %{y} espectros<extra></extra>' }], lay, { displayModeBar: false, responsive: true });
+  if (!div.__bound) {
+    div.__bound = true;
+    div.on('plotly_click', ev => { const p = ev.points && ev.points[0]; if (!p) return; $('aMin').value = Math.max(0, Math.round((p.x - AH.w / 2) * 100) / 100); onSelChange(); });
+  }
 }
 function selSig(list) { return (list || selected()).map(s => s.__i).join(','); }
 function updateCount() {
-  if (state.spectra.length) status(`${selected().length} de ${state.spectra.length} espectros seleccionados${state.excluded.size ? ` (${state.excluded.size} excluidos a mano)` : ''}.`);
-  refreshAuto();
+  if (state.spectra.length) status(`${selected().length} de ${state.spectra.length} espectros seleccionados${state.excluded.size ? ` (${state.excluded.size} excluidos a mano)` : ''}${aMinValue() ? ` (umbral A máx ≥ ${aMinValue()})` : ''}.`);
+  renderAmin(); refreshAuto();
 }
 let selT = null, autoT = null;
 function onSelChange(initial) {
@@ -448,6 +478,7 @@ $('pcz').addEventListener('change', () => { if (state.result) render(); });
 $('btnRecalc').addEventListener('click', () => { if (!state.running) run(); });
 $('dragMode').addEventListener('change', () => { if ($('plot').data) Plotly.relayout('plot', { dragmode: $('dragMode').value }); });
 $('qBlank').addEventListener('change', e => { setFilter('tipo', 'Blanco', e.target.checked, true); onSelChange(); });
+$('aMin').addEventListener('input', () => onSelChange()); $('aMinBl').addEventListener('change', () => onSelChange());
 $('autoRun').addEventListener('change', updateStale);
 
 
@@ -929,4 +960,4 @@ document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () =>
 }));
 state.blocks = PRESETS.d2snv(); renderBlocks(); toggleBoxes(); fillSelectors(); refreshAuto();
 restoreSaved();
-window.__ftir = { state, run, loadFiles, loadMeta, setBlocks, PRESETS, adviceList, previewOutliers, vaporModel }; // para pruebas
+window.__ftir = { state, selected, run, loadFiles, loadMeta, setBlocks, PRESETS, adviceList, previewOutliers, vaporModel }; // para pruebas

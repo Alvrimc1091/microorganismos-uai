@@ -92,6 +92,11 @@ input.autoOn{background:#f1f5f9;color:#475467}
   <fieldset><legend>2 · Selección de puntos</legend>
     <div class="hint">Elige qué espectros entran al cálculo. Por categoría aquí, o a mano sobre el gráfico (lazo o caja y «Excluir selección»).</div>
     <label class="inl"><input type="checkbox" id="qBlank" checked><span>Incluir blancos (tipo = Blanco)</span></label>
+    <label title="Descarta los espectros cuya absorbancia máxima (1800–900 cm⁻¹, columna Q_Amax) es menor que este valor. 0 = no descartar nada."><span>Absorbancia mínima (A máx)</span><input type="number" id="aMin" class="cfg" value="0" min="0" max="2" step="0.01"></label>
+    <label class="inl"><input type="checkbox" id="aMinBl" class="cfg" checked><span>No aplicar el umbral a los blancos</span></label>
+    <div id="aMinInfo" class="hint">Umbral desactivado (0).</div>
+    <div id="aHist" style="height:96px"></div>
+    <div class="hint">Barras: espectros que cumplen los demás filtros, por A máx (valores &gt; 1,2 en la última barra). Línea roja: umbral. Clic en una barra fija el umbral en su borde izquierdo (esa barra se conserva).</div>
     <div id="filters"></div>
     <div id="exclBox" class="note" style="display:none"></div>
   </fieldset>
