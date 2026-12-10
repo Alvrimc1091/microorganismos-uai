@@ -365,3 +365,54 @@ Como las medidas son por ATR (dato aportado por el usuario; no verificado en los
 **Qué la confirmaría:** más fechas con MirrIR y BPW, con ≥ 5–6 pares de la misma concentración por fecha, y fijar de antemano la cadena (D o E1 + ATR), el tipo de par y el criterio de exclusión; con eso el mismo análisis tendría potencia para decidir.
 
 **Salvedades:** MirrIR y NORMAL de una misma fecha son preparaciones gemelas, no réplicas independientes, así que no se pueden sumar sus evidencias; el p se calcula reasignando especie entre preparaciones dentro de cada fecha; el patrón es una dirección de diferencia de medias, sin parámetros ajustados.
+
+## Anexo: etapa 2 en detalle — datos usados, matrices de confusión, clusters y patrón espectral
+
+Código `ftir_etapa2_detalle.py`; tablas `etapa2_*.csv`. Todo con BPW, cada portaobjetos por separado, cadena D (SG 2.ª derivada, 1900–900 cm⁻¹, SNV) y espectro promedio por unidad.
+
+**Datos usados** (`etapa2_datos_usados.csv`; unidad = fecha, especie, concentración; solo unidades con A máx ≥ 0,03 y blanco disponible):
+
+| Portaobjetos | Fecha | EC (log₁₀ UFC/mL; espectros) | ST (log₁₀ UFC/mL; espectros) |
+|---|---|---|---|
+| MirrIR | 12-11 | 3, 4, 6 (10) | 3, 4, 6 (6) |
+| MirrIR | 17-11 | 4, 6 (9) | 4, 6 (8) |
+| MirrIR | 24-11 | 2, 4, 6, 8 (17) | 3, 5, 7, 9 (17) |
+| MirrIR | 25-11 | 2, 3, 4, 6 (40) | 2, 3, 4, 6 (35) |
+| NORMAL | 12-11 | 3, 4, 6 (5) | 4, 6 (5) |
+| NORMAL | 17-11 | 4, 6 (9) | 4, 6 (6) |
+| NORMAL | 24-11 | 2, 4, 6, 8 (20) | 3, 5, 7, 9 (18) |
+| NORMAL | 25-11 | 2, 3, 4, 6 (38) | 2, 3, 4, 6 (37) |
+
+26 unidades en MirrIR y 25 en NORMAL; 59 pares ST–EC a ≤ 1 log (`etapa2_pares.csv`). Quedan fuera 08-10 (SF, una sola fecha) y 14-10 (solo ST).
+
+**Matrices de confusión por unidad** (`etapa2_matriz_confusion.csv`). El patrón se entrena con los pares de las otras fechas; cada unidad de la fecha retenida se proyecta sobre él, la puntuación se centra por fecha (sin usar etiquetas, pero usa todas las unidades de esa fecha) y se predice ST si es > 0.
+
+| Portaobjetos | Pares de entrenamiento | ST→ST | ST→EC | EC→ST | EC→EC | Exactitud | BA |
+|---|---|---|---|---|---|---|---|
+| MirrIR | dif. ≤ 1 log | 6 | 7 | 3 | 10 | 0,62 | 0,62 |
+| MirrIR | misma concentración | 4 | 5 | 1 | 8 | 0,67 | 0,67 |
+| NORMAL | dif. ≤ 1 log | 6 | 6 | 5 | 8 | 0,56 | 0,56 |
+| NORMAL | misma concentración | 3 | 5 | 2 | 6 | 0,56 | 0,56 |
+
+BA por fecha (MirrIR, ≤ 1 log): 0,83 / 0,75 / 0,50 / 0,50 en 12-11 / 17-11 / 24-11 / 25-11. Con esta unidad de análisis (26 unidades) el resultado es más débil que con pares (0,76): el patrón detecta la diferencia relativa dentro de un par, pero no clasifica bien una unidad aislada.
+
+![Matrices de confusión](fig_etapa2_matriz_confusion.png)
+
+**Clusters** (`etapa2_clusters_metricas.csv`, `etapa2_clusters_coordenadas.csv`). PCA de 10 componentes sobre las unidades; k-means con k = 2; nulo reasignando la especie dentro de cada fecha (2000 permutaciones).
+
+| Portaobjetos | Espacio | Silueta por especie (p) | ARI k-means vs especie (p) | ARI k-means vs fecha |
+|---|---|---|---|---|
+| MirrIR | sin centrar | −0,014 (0,35) | 0,003 (0,57) | 0,16 |
+| MirrIR | centrado por fecha | −0,010 (0,38) | 0,003 (0,60) | 0,05 |
+| NORMAL | sin centrar | −0,017 (0,37) | −0,004 (0,61) | 0,12 |
+| NORMAL | centrado por fecha | −0,013 (0,39) | −0,012 (1,00) | 0,01 |
+
+**No hay clusters por especie** en ningún caso; la estructura que existe es de fecha (24-11 se separa en PC1/PC2 sin centrar).
+
+![Clusters](fig_etapa2_clusters.png)
+
+**Patrón espectral y su consistencia entre fechas** (`etapa2_patron_espectral.csv`, `etapa2_patron_consistencia.csv`). Coseno medio entre los patrones ST − EC de cada par de fechas: MirrIR 0,38 (nulo 95 % = 0,37; p = 0,048; los 6 cosenos son positivos, 0,16–0,53); NORMAL 0,08 (p = 0,23; 24-11 va en sentido contrario a las demás). El patrón es difuso: ninguna zona contigua de ≥ 3 puntos es consistente en las 4 fechas en MirrIR; en NORMAL solo 1600,6–1604,5 cm⁻¹. El ≈ 70 % de la energía del patrón promedio cae en 1180–900 cm⁻¹ en ambos portaobjetos (MirrIR 0,40 + 0,28; NORMAL 0,43 + 0,23), zona que ya se mostró ligada al medio y a la banda de 1060 cm⁻¹ (anexos anteriores), por lo que no se puede atribuir a la especie.
+
+![Patrón espectral](fig_etapa2_patron_espectral.png)
+
+**Lectura y salvedades.** Los clusters no separan especies y las matrices de confusión por unidad son modestas (BA 0,62 en MirrIR, 0,56 en NORMAL, con 26 y 25 unidades: un intervalo de ±0,2 no excluiría el azar). La consistencia del patrón en MirrIR (p = 0,048) es una prueba más entre muchas, sin corregir, y se apoya en una zona de 1180–900 cm⁻¹ que es compatible con el medio. Es una pista, no un hallazgo; la confirmación requiere el experimento descrito en el anexo anterior.
