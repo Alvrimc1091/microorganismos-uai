@@ -182,6 +182,8 @@ input.autoOn{background:#f1f5f9;color:#475467}
   <div class="tabs"><div class="tab on" data-p="p1">Clusters</div><div class="tab" data-p="p2">Espectros</div><div class="tab" data-p="p3">PCA: varianza y cargas</div><div class="tab" data-p="p6">Outliers</div><div class="tab" data-p="p4">Diagnóstico</div><div class="tab" data-p="p5">Tabla</div></div>
   <div class="pane on" id="p1">
     <div id="selBar" class="selbar">
+      <button class="primary mini" id="runBtn2" disabled title="Calcular con el método y los parámetros de la sección 5 (igual que el botón del panel izquierdo)">Calcular</button>
+      <button class="mini" id="stopBtn2" disabled title="Detener el cálculo en curso">Detener</button>
       <select id="dragMode" title="Herramienta del cursor sobre el gráfico"><option value="lasso">Lazo (seleccionar)</option><option value="select">Caja (seleccionar)</option><option value="zoom">Zoom</option></select>
       <button id="btnExcl" class="mini" disabled>Excluir selección</button>
       <button id="btnOnly" class="mini" disabled>Dejar solo la selección</button>

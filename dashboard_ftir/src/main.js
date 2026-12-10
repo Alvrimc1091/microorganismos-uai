@@ -21,11 +21,17 @@ function log(msg, warn) {
 function status(t) { $('stTxt').textContent = t; }
 const tick = () => new Promise(r => setTimeout(r, 0));
 
+/* Los botones Calcular/Detener existen dos veces (panel 5 y barra sobre el gráfico): se mantienen sincronizados. */
+function setRun(runDis, stopDis = true) {
+  $('runBtn').disabled = $('runBtn2').disabled = runDis;
+  $('stopBtn').disabled = $('stopBtn2').disabled = stopDis;
+}
+
 /* ---------- carga de archivos ---------- */
 async function loadFiles(fileList) {
   const files = [...fileList].filter(f => /\.xlsx?$/i.test(f.name));
   if (!files.length) { log('No hay archivos .xlsx en la selección.', true); return; }
-  $('runBtn').disabled = true;
+  setRun(true);
   for (const f of files) {
     const stem = f.name.replace(/^[0-9a-f]{8}-/i, '').replace(/\.xlsx?$/i, '');
     status(`Leyendo ${f.name}…`); await tick();
@@ -55,7 +61,7 @@ function afterDataChange() {
   addQualityCols();
   fillSelectors(); buildFilters(); buildGroupCols(); state.base = null; refreshAdvice(); refreshAuto();
   const n = state.spectra.length;
-  $('runBtn').disabled = n < 1; $('oPrevBtn').disabled = n < 5;
+  setRun(n < 1); $('oPrevBtn').disabled = n < 5;
   status(n ? `${n} espectros cargados.` : 'Sin datos.');
   const ax = new Set(state.spectra.map(s => s.x.length + ':' + s.x[0].toFixed(2)));
   if (ax.size > 1) log('Aviso: los espectros no comparten el mismo eje; se interpolarán al del primero.', true);
@@ -545,7 +551,7 @@ async function run() {
   if (state.running) return;
   const sel0 = selected(); const sig0 = selSig(sel0);
   if (sel0.length < 1) { status('Seleccione al menos 1 espectro.'); return; }
-  state.running = true; state.stop = false; $('runBtn').disabled = true; $('stopBtn').disabled = false;
+  state.running = true; state.stop = false; setRun(true, false);
   const prog = $('prog'); prog.style.display = ''; prog.value = 0;
   const t0 = performance.now();
   try {
@@ -621,7 +627,7 @@ async function run() {
     $('oPreview').textContent = `${plotR.flags.filter(f => f.reasons.length).length} de ${nAll} marcados · ` + (Object.entries(plotR.info.counts).map(([k, v]) => `${k}: ${v}`).join(' · ') || 'sin criterios activos');
     status(`Listo en ${state.result.secs.toFixed(1)} s · ${sel.length} espectros${dropped.length ? ` (${dropped.length} descartados)` : ''} · ${pipelineText(blocks)}`);
   } catch (e) { console.error(e); status('Error: ' + e.message); log('Error: ' + e.message, true); }
-  state.running = false; $('runBtn').disabled = false; $('stopBtn').disabled = true; prog.style.display = 'none';
+  state.running = false; setRun(false, true); prog.style.display = 'none';
   updateStale();
 }
 
@@ -1012,7 +1018,9 @@ $('metaBtn').addEventListener('click', () => $('metaFile').click());
 $('metaFile').addEventListener('change', e => { if (e.target.files[0]) loadMeta(e.target.files[0]); e.target.value = ''; });
 $('resetBtn').addEventListener('click', () => { idbDel('data').catch(() => {}); if (persistOK) setPersist('Guardado automático activo (sin datos)', true); state.spectra = []; state.excluded.clear(); state.runSig = null; $('stale').style.display = 'none'; state.result = null; state.base = null; state.lastOut = null; $('log').innerHTML = ''; afterDataChange(); ['plot', 'spec', 'scree', 'load', 'oPlot1', 'oPlot2'].forEach(i => Plotly.purge(i)); if (P3) P3.purge('plot3d'); $('plot').style.display = ''; $('plot3d').style.display = 'none'; $('diag').textContent = 'Calcula primero.'; $('tbl').textContent = 'Sin datos.'; });
 $('runBtn').addEventListener('click', run);
+$('runBtn2').addEventListener('click', () => { if (!$('runBtn2').disabled) run(); });
 $('stopBtn').addEventListener('click', () => { state.stop = true; });
+$('stopBtn2').addEventListener('click', () => { state.stop = true; });
 $('method').addEventListener('change', toggleBoxes);
 for (const id of ['colorBy', 'color2', 'symBy', 'msize', 'mop', 'pcx', 'pcy', 'ell', 'ellMode', 'ellOp']) $(id).addEventListener('input', () => { render(); if (['colorBy', 'color2'].includes(id)) renderSpectra(); });
 $('specMode').addEventListener('input', renderSpectra);
