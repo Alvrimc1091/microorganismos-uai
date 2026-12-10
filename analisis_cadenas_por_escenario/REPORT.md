@@ -302,3 +302,36 @@ Como las medidas son por ATR (dato aportado por el usuario; no verificado en los
 **Lectura:** corregir por ATR es físicamente correcto y conviene dejarlo en la cadena final, pero no cambia la conclusión: no hay separación robusta de ST y EC con estos datos.
 
 **Salvedades:** el tipo de cristal y el ángulo no se usaron (la corrección de primer orden solo depende del número de onda); no se corrigió el desplazamiento de bandas ni se confirmó con los archivos que todos los portaobjetos se midieron por ATR.
+
+## Anexo: ST vs EC dentro de cada estrato (mismo portaobjetos, medio y fecha; pares a ≤ 1 log)
+
+**Alcance de los análisis anteriores.** Los anexos previos de ST vs EC por unidad, de resta de blanco, de variantes de preprocesamiento, de ATR, de calibración de amplitud y de PLS de concentración **mezclaron portaobjetos (MirrIR y NORMAL) y, en parte, medios (BPW y SF)**, y el esquema "mismo día, otro portaobjetos" entrenaba con un tipo de portaobjetos y probaba con otro. Con el criterio correcto (no mezclar condiciones distintas) esos resultados no son comparables entre sí y deben leerse solo como exploratorios. Este anexo rehace ST vs EC con el diseño estricto; los demás análisis quedan pendientes de rehacerse por estrato.
+
+**Diseño.** Estrato = fecha × portaobjetos × medio. Dentro del estrato, un *par* es una preparación ST y una EC con |diferencia de concentración| ≤ 1 log; nunca se comparan concentraciones más lejanas. El patrón es la diferencia media ST − EC de los pares de entrenamiento (dirección de diferencia de medias, sin clasificador con parámetros libres) y se prueba en cada par que **no comparte ninguna preparación** con los de entrenamiento: acierta si la puntuación del ST supera a la del EC. Nulo exacto: todas las reasignaciones de especie entre las preparaciones del estrato, rehaciendo los pares. Se corrió también con **solo pares de la misma concentración**, que elimina la confusión con la concentración. Cadenas: D, F, E1 + ATR y E2 + ATR (todas con normalización SNV por espectro). Resultados en `estratos_resultados.csv` y `estratos_pares_detalle.csv`; código en `ftir_estratos.py`.
+
+**Qué estratos existen.** Solo 9 estratos tienen ambas especies, con 2–4 preparaciones por especie cada uno: 08-10 (MirrIR, SF); 12-11, 17-11, 24-11 y 25-11 (MirrIR y NORMAL, BPW). El 14-10 solo tiene ST y queda fuera; SF solo existe el 08-10.
+
+**Resultados** (exactitud pareada y p exacto; pares con dif. ≤ 1 log, cadena D / E2 + ATR):
+
+| Estrato | pares de prueba | D | E2 + ATR |
+|---|---|---|---|
+| 08-10 MirrIR SF | 3 | 0,67 (p 0,50) | 0,67 (p 0,50) |
+| 12-11 MirrIR BPW | 5 | 0,80 (p 0,33) | 0,60 (p 0,50) |
+| 12-11 NORMAL BPW | 3 | 0,00 (p 1,0) | 1,00 (p 0,33) |
+| 17-11 MirrIR BPW | 2 | 1,00 (p 0,50) | 1,00 (p 0,50) |
+| 17-11 NORMAL BPW | 2 | 1,00 (p 0,50) | 1,00 (p 0,50) |
+| 24-11 MirrIR BPW | 7 | 0,43 (p 0,56) | 0,43 (p 0,50) |
+| 24-11 NORMAL BPW | 7 | 0,29 (p 0,65) | 0,29 (p 0,65) |
+| 25-11 MirrIR BPW | 8 | 0,62 (p 0,43) | 0,50 (p 0,57) |
+| 25-11 NORMAL BPW | 8 | 0,12 (p 0,86) | 0,00 (p 1,0) |
+
+- **Ninguna de las 72 combinaciones (9 estratos × 4 cadenas × 2 tipos de pares, las que tienen pares suficientes) llega a p < 0,05** (el mínimo es 0,25).
+- **En los estratos con más pares (24-11 y 25-11) la exactitud está en o por debajo del azar** (0,00–0,62); en 23 de las 64 combinaciones con resultado es < 0,5. Un valor muy por debajo de 0,5 significa que el patrón aprendido con otras preparaciones del día apunta al revés en la preparación probada: **la diferencia entre preparaciones pesa más que la diferencia de especie.**
+- Los valores altos (1,00) aparecen en estratos con solo 2 pares, donde el p mínimo alcanzable es 0,25: **no son evidencia.**
+- Con pares de **misma concentración** pasa lo mismo (24-11 no tiene pares así: ST en concentraciones impares y EC en pares).
+
+**Potencia.** Con el diseño actual, el p mínimo alcanzable por estrato es 0,25 en 17-11, 0,17 en 12-11 NORMAL, 0,08 en 12-11 MirrIR, 0,05 en 08-10 y ≈ 0,015 en 24-11 y 25-11. Es decir, **solo 24-11 y 25-11 podrían dar un resultado significativo dentro de un día, y no lo dan.** Para poder concluir dentro de una fecha, cada estrato necesita al menos **5–6 preparaciones por especie a la misma concentración (o a ≤ 1 log)**: con 5 pares independientes, el p mínimo con permutación dentro del par es 1/32 ≈ 0,03.
+
+**Lectura:** con las reglas de comparación estrictas **no se encuentra un patrón de ST vs EC que se sostenga dentro de una misma fecha**, y el diseño no permite descartarlo tampoco: la mayoría de los estratos son demasiado pequeños para ser informativos.
+
+**Salvedades:** preparación = promedio de espectros con A máx ≥ 0,03 y blanco disponible (la misma selección que antes); el patrón es una dirección de diferencia de medias, no un clasificador ajustado (con 2–7 pares es lo razonable); los pares de un mismo estrato comparten preparaciones, por lo que el p exacto se calculó reasignando las etiquetas de las preparaciones y no los pares; los dos portaobjetos de una misma fecha son gemelos (misma preparación), no réplicas independientes.
