@@ -325,7 +325,7 @@ Como las medidas son por ATR (dato aportado por el usuario; no verificado en los
 | 25-11 MirrIR BPW | 8 | 0,62 (p 0,43) | 0,50 (p 0,57) |
 | 25-11 NORMAL BPW | 8 | 0,12 (p 0,86) | 0,00 (p 1,0) |
 
-- **Ninguna de las 72 combinaciones (9 estratos × 4 cadenas × 2 tipos de pares, las que tienen pares suficientes) llega a p < 0,05** (el mínimo es 0,25).
+- **Ninguna de las 64 combinaciones con resultado (9 estratos × 4 cadenas × 2 tipos de pares, menos las 8 de 24-11 sin pares de misma concentración) llega a p < 0,05** (el mínimo es 0,25).
 - **En los estratos con más pares (24-11 y 25-11) la exactitud está en o por debajo del azar** (0,00–0,62); en 23 de las 64 combinaciones con resultado es < 0,5. Un valor muy por debajo de 0,5 significa que el patrón aprendido con otras preparaciones del día apunta al revés en la preparación probada: **la diferencia entre preparaciones pesa más que la diferencia de especie.**
 - Los valores altos (1,00) aparecen en estratos con solo 2 pares, donde el p mínimo alcanzable es 0,25: **no son evidencia.**
 - Con pares de **misma concentración** pasa lo mismo (24-11 no tiene pares así: ST en concentraciones impares y EC en pares).
