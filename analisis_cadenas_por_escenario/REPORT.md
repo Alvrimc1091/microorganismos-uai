@@ -439,7 +439,7 @@ Pausadas las pruebas ST vs EC. Código `ftir_clases.py`, `ftir_clases_analisis.p
 
 ![Distancias](fig_clases_distancias_alto.png)
 
-**ST vs BPW no es específico de Salmonella.** El blanco tiene una amplitud 6–10 veces mayor que las preparaciones de baja concentración. E. coli frente al mismo blanco da 20 de 26 con p < 0,05 y el patrón (ST − BPW) se parece al (EC − BPW) con un coseno mediano de 0,99 (`clases_control_ST_EC_vs_blanco.csv`): lo que separa del blanco es «cultivo frente a medio», no la especie.
+**ST vs BPW no es específico de Salmonella.** El blanco tiene una amplitud unas 5–8 veces mayor (A máx ≈ 0,3 frente a 0,04–0,06) que las preparaciones de baja concentración. E. coli frente al mismo blanco da 20 de 26 con p < 0,05 y el patrón (ST − BPW) se parece al (EC − BPW) con un coseno mediano de 0,99 (`clases_control_ST_EC_vs_blanco.csv`): lo que separa del blanco es «cultivo frente a medio», no la especie.
 
 ![Resumen](fig_clases_resumen.png)
 
