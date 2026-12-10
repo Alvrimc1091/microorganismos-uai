@@ -1,4 +1,4 @@
-import { parseSheetRows, parseName, jascoDate, toCommonAxis, preprocessBlocks, vaporFit, parseRanges, pca, TSNE, runUMAP, silhouette, autoParams, evaluateOutliers, rawQuality } from './core.js';
+import { parseSheetRows, parseName, jascoDate, toCommonAxis, preprocessBlocks, vaporFit, parseRanges, pca, TSNE, runUMAP, silhouette, autoParams, evaluateOutliers, rawQuality, spectrumQuality } from './core.js';
 
 const $ = id => document.getElementById(id);
 const Plotly = window.Plotly, XLSX = window.XLSX;
@@ -52,6 +52,7 @@ function afterDataChange() {
   state.cols = [...BASE_COLS, 'acumulaciones'];
   for (const s of state.spectra) for (const k of Object.keys(s)) if (!['x', 'y', 'hoja'].includes(k) && !k.startsWith('_') && !state.cols.includes(k)) state.cols.push(k);
   detectNumeric();
+  addQualityCols();
   fillSelectors(); buildFilters(); buildGroupCols(); state.base = null; refreshAdvice(); refreshAuto();
   const n = state.spectra.length;
   $('runBtn').disabled = n < 1; $('oPrevBtn').disabled = n < 5;
@@ -60,6 +61,17 @@ function afterDataChange() {
   if (ax.size > 1) log('Aviso: los espectros no comparten el mismo eje; se interpolarán al del primero.', true);
   if (n) updateTable();
   saveDataSoon();
+}
+
+/* columnas numéricas de calidad (calculadas del espectro crudo; no pisan columnas del CSV) */
+const QCOLS = ['Q_Amax', 'Q_ruido', 'Q_SNR_amida1'];
+function addQualityCols() {
+  if (!state.spectra.length) return;
+  for (const s of state.spectra) {
+    const q = spectrumQuality(s.x, s.y);
+    s.Q_Amax = q.amax; s.Q_ruido = q.noise; s.Q_SNR_amida1 = q.snr;
+  }
+  for (const c of QCOLS) { if (!state.cols.includes(c)) state.cols.push(c); state.numeric.add(c); }
 }
 
 function detectNumeric() {

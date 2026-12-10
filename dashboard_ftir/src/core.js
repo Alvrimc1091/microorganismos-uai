@@ -730,6 +730,17 @@ export function rawQuality(xFull, YFull) { // absorbancia máx. 1800–900 y rui
   });
   return { amax, noise };
 }
+export function spectrumQuality(x, y) { // calidad de un espectro crudo: A máx 1800–900, ruido 2000–2200 y SNR de amida I
+  const { amax, noise } = rawQuality(x, [y]);
+  let hi = -Infinity, lo = Infinity;
+  for (let i = 0; i < x.length; i++) {
+    const v = x[i], a = y[i]; if (!isFinite(a)) continue;
+    if (v >= 1600 && v <= 1700 && a > hi) hi = a;
+    if (v >= 900 && v <= 1800 && a < lo) lo = a;
+  }
+  const nz = noise[0], h = hi - lo;
+  return { amax: amax[0], noise: nz, snr: (isFinite(h) && nz > 0) ? h / nz : NaN };
+}
 const groupKey = (s, cols) => cols.map(c => String(s[c] ?? '')).join(' | ');
 
 /* base: {sel, X, raw}; ids: subconjunto (índices en base); crit: criterios; P opcional (PCA ya calculada sobre ids) */
