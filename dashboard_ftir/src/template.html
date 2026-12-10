@@ -93,10 +93,12 @@ input.autoOn{background:#f1f5f9;color:#475467}
     <div class="hint">Elige qué espectros entran al cálculo. Por categoría aquí, o a mano sobre el gráfico (lazo o caja y «Excluir selección»).</div>
     <label class="inl"><input type="checkbox" id="qBlank" checked><span>Incluir blancos (tipo = Blanco)</span></label>
     <label title="Descarta los espectros cuya absorbancia máxima (1800–900 cm⁻¹, columna Q_Amax) es menor que este valor. 0 = no descartar nada."><span>Absorbancia mínima (A máx)</span><input type="number" id="aMin" class="cfg" value="0" min="0" max="2" step="0.01"></label>
-    <label class="inl"><input type="checkbox" id="aMinBl" class="cfg" checked><span>No aplicar el umbral a los blancos</span></label>
-    <div id="aMinInfo" class="hint">Umbral desactivado (0).</div>
+    <label title="Descarta los espectros cuya absorbancia máxima (1800–900 cm⁻¹, columna Q_Amax) es mayor que este valor. Vacío o 0 = sin tope."><span>Absorbancia máxima (A máx)</span><input type="number" id="aMax" class="cfg" value="" placeholder="sin tope" min="0" max="5" step="0.01"></label>
+    <label class="inl"><input type="checkbox" id="aMinBl" class="cfg" checked><span>No aplicar los límites a los blancos</span></label>
+    <div id="aMinInfo" class="hint">Sin límites de absorbancia.</div>
     <div id="aHist" style="height:96px"></div>
-    <div class="hint">Barras: espectros que cumplen los demás filtros, por A máx (valores &gt; 1,2 en la última barra). Línea roja: umbral. Clic en una barra fija el umbral en su borde izquierdo (esa barra se conserva).</div>
+    <label title="Qué límite se fija al hacer clic en una barra del histograma."><span>Clic en una barra fija el</span><select id="aClick" class="cfg"><option value="min">mínimo</option><option value="max">máximo</option></select></label>
+    <div class="hint">Barras: espectros que cumplen los demás filtros, por A máx (valores &gt; 1,2 en la última barra). Líneas rojas: límites; en gris, lo que se descarta. Con el clic, la barra pulsada se conserva (mínimo: se fija su borde izquierdo; máximo: su borde derecho).</div>
     <div id="filters"></div>
     <div id="exclBox" class="note" style="display:none"></div>
   </fieldset>
