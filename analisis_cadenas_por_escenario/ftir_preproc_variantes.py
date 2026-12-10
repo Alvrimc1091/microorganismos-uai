@@ -49,6 +49,10 @@ def make_X(spec, x, Yraw, U, inv, comps):
         A = np.vstack(cols + extra).T
         coef = np.linalg.lstsq(A, M[i], rcond=None)[0]
         X[i] = M[i] - A @ coef          # se resta lo explicado por polinomio (línea base de orden 2), vapor y blanco
+    if spec.get('atr'):
+        # corrección ATR: la profundidad de penetración crece con la longitud de onda, así que se multiplica por el número de onda
+        # (relativo a 1000 cm-1). Va después de quitar vapor/blanco/polinomio, que no dependen de la profundidad de penetración.
+        X = X * (xr / 1000.0)
     if spec['base'] == 'rubber':
         X = fc.baseline_seg(xr, X, 'rubber')
     d = spec['d']
@@ -83,3 +87,6 @@ def descriptores(x, Yraw, U, inv, comps):
     F = np.c_[h1540 / den, h1240 / den, h1400 / den, h1060 / den, h1060 / np.where(np.abs(h1540) < 1e-6, 1e-6, h1540), p1640, p1060]
     F = (F - F.mean(0)) / (F.std(0) + 1e-12)
     return xr, F
+
+
+VARIANTES_ATR = {k + ' +ATR': dict(v, atr=True) for k, v in VARIANTES.items()}

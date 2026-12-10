@@ -286,3 +286,19 @@ Cada variante recorta 1800–900 cm⁻¹ y combina: (i) **regresión de interfer
 **Lectura:** con estos datos el preprocesamiento no es el cuello de botella. Quitar vapor, blanco, línea base o escala cambia la exactitud en ±0,05–0,10, pero eso está dentro de lo que ya cambia al sacar o poner unos pocos espectros. Sigue sin haber separación robusta de especies; lo coherente con el análisis de potencia (δ ≲ 1) es que **la señal por especie es del orden del ruido entre preparaciones.**
 
 **Salvedades:** 63 unidades de 6 fechas; las variantes se eligieron de antemano pero se miraron todas en los mismos datos (no hay conjunto independiente); el centrado por fecha exige que cada fecha tenga ambas especies; no se probó una corrección de profundidad de penetración (ATR) ni de ondas estacionarias (MirrIR), porque falta confirmar cómo se midió cada portaobjetos.
+
+## Anexo: corrección ATR (profundidad de penetración)
+
+Como las medidas son por ATR (dato aportado por el usuario; no verificado en los archivos), la profundidad de penetración crece con la longitud de onda y exagera las bandas de bajo número de onda respecto de las de alto. Se corrigió multiplicando cada espectro por (número de onda / 1000 cm⁻¹), **después** de quitar vapor, blanco y polinomio (esos aportes no dependen de la profundidad de penetración). Es la corrección de primer orden; no corrige el desplazamiento de bandas por dispersión del índice de refracción. Se repitieron las 12 variantes y las cadenas D y C con y sin ella, con la misma validación y las mismas permutaciones (`ftir_preproc_variantes.py`, `run_variantes_atr.py`, `preproc_variantes_atr_resultados.csv`).
+
+![ATR](fig_preproc_atr.png)
+
+*Cada punto es una configuración y un esquema de validación (42 en total); círculos naranjas: p < 0,05 sin corregir con ATR.*
+
+- **Cambia poco:** la diferencia media de BA es +0,012 (desviación 0,031, rango −0,055 a +0,099) y la correlación entre las versiones con y sin ATR es 0,86.
+- **Ningún resultado robusto aparece.** Con ATR hay 2 de 42 con p < 0,05 (esperables por azar): la cadena D entre fechas (BA 0,58, p = 0,025) y la variante línea base + blanco con amida I, otra concentración (BA 0,58, p = 0,0498). La variante M1, que antes tenía p = 0,035, pasa a p = 0,13.
+- **Confirmación de la cadena D con ATR** (500 permutaciones, otra semilla; `preproc_confirmacion_D_ATR.csv`): sube a BA 0,58 pero con p = 0,064, y **pasa a 0,45 (p = 0,83) sin los 8 extremos y a 0,51 (p = 0,41) sin los 38 marcados.** No se sostiene.
+
+**Lectura:** corregir por ATR es físicamente correcto y conviene dejarlo en la cadena final, pero no cambia la conclusión: no hay separación robusta de ST y EC con estos datos.
+
+**Salvedades:** el tipo de cristal y el ángulo no se usaron (la corrección de primer orden solo depende del número de onda); no se corrigió el desplazamiento de bandas ni se confirmó con los archivos que todos los portaobjetos se midieron por ATR.
