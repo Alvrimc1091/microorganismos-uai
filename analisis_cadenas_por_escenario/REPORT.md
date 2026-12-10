@@ -265,3 +265,24 @@ Se usó la absorbancia máxima (1800–900 cm⁻¹) de los 400 espectros ST/EC c
 - **¿Concentración o cantidad depositada?** Los datos se parecen más a lo segundo. Por debajo de 10⁷ no hay relación (Spearman por fecha −0,26 a 0,22, salvo 0,53 en el 24-11 por los puntos de 10⁸–10⁹), la réplica explica más de la mitad de la varianza y aparecen A máx de 1,0–1,7 en concentraciones de 10⁴–10⁷. Pero un mismo nivel alto (≈ 0,35) en 12 espectros de 10⁸ y 12 de 10⁹, con rango estrecho, sugiere también **un depósito de capa gruesa más o menos saturado**, no lineal con la concentración. Con estos datos no se puede separar ambos, porque la cantidad depositada no se midió.
 
 **Salvedades:** la concentración nominal es ±1 log, lo que aplana cualquier pendiente (atenuación); con 6 fechas, un solo día sostiene el quiebre, y el IC del LOD es muy ancho. Para calibrar de verdad hacen falta varias fechas con 10⁷–10⁹ y una medida del depósito (peso, área o amida I sobre una banda interna), idealmente con un blanco de medio **sin células** por portaobjetos.
+
+## Anexo: variantes de preprocesamiento (independientes y mezcladas)
+
+Se probaron 12 variantes nuevas y los descriptores de banda sobre las mismas 63 unidades (33 ST, 30 EC, 6 fechas) y los mismos tres esquemas de validación (dejar una fecha fuera, mismo día con otro portaobjetos, mismo día con otra concentración), con el mismo clasificador (PCA 10 + LDA con contracción) y el mismo nulo (200 permutaciones de la etiqueta por preparación dentro de fecha, **misma semilla en todas**). Todas actúan por espectro y sin etiquetas, de modo que no filtran información entre pliegues. Código: `ftir_preproc_variantes.py`, `run_variantes.py`; resultados completos en `preproc_variantes_resultados.csv`.
+
+Cada variante recorta 1800–900 cm⁻¹ y combina: (i) **regresión de interferentes** por espectro (polinomio de orden 2, los dos componentes de vapor y/o el espectro del blanco del mismo día, portaobjetos y medio; se quita lo que explican); (ii) **línea base elástica** opcional; (iii) Savitzky-Golay (11, 3) con derivada 2 o con 0; (iv) normalización SNV, altura de amida I o norma L2; (v) **centrado por fecha** opcional.
+
+![Variantes](fig_preproc_variantes.png)
+
+*Exactitud balanceada por variante y esquema; la marca gris es la media del nulo y el rombo naranja un p < 0,05 sin corregir.*
+
+- **Ninguna variante supera claramente a las cadenas de referencia (D y C)** ni al nulo. Entre fechas todas quedan en BA 0,47–0,57, salvo una (abajo).
+- **Mismo día, otro portaobjetos:** las que quitan vapor y/o blanco por regresión (E1, E2, M1, M5) llegan a BA 0,67 contra 0,63 de las cadenas de referencia; el mejor p es 0,075 (E2 y M1). Es el único indicio, y es débil.
+- **Mismo día, otra concentración:** 0,45–0,57 en todas; nada mejora sobre las referencias (0,57).
+- **La línea base elástica no ayuda** (B1–B3, M2–M4, M6: 0,46–0,57), ni normalizar por amida I o L2. Quitar el blanco por regresión sobre la línea base (M2, M3) empeora respecto de hacerlo sobre la derivada (E2, M1).
+- **Los descriptores de banda** (siete razones y posiciones de banda) no discriminan: BA 0,45–0,50 en los tres esquemas.
+- **El único p < 0,05 es M1** (E2 + centrado por fecha, entre fechas: BA 0,64, p = 0,035; con otra semilla y 500 permutaciones, 0,030). **No es un hallazgo:** son 13 variantes × 3 esquemas = 39 pruebas sin corregir (se esperan ~2 de p < 0,05 por azar), no sobrevive a Holm, y **desaparece al quitar los 8 espectros extremos** (BA 0,555, p = 0,23) o los 38 marcados (0,547, p = 0,27). Por fecha va de 0,56 a 0,82 y la mitad de las fechas está cerca del azar (`preproc_confirmacion_M1.csv`).
+
+**Lectura:** con estos datos el preprocesamiento no es el cuello de botella. Quitar vapor, blanco, línea base o escala cambia la exactitud en ±0,05–0,10, pero eso está dentro de lo que ya cambia al sacar o poner unos pocos espectros. Sigue sin haber separación robusta de especies; lo coherente con el análisis de potencia (δ ≲ 1) es que **la señal por especie es del orden del ruido entre preparaciones.**
+
+**Salvedades:** 63 unidades de 6 fechas; las variantes se eligieron de antemano pero se miraron todas en los mismos datos (no hay conjunto independiente); el centrado por fecha exige que cada fecha tenga ambas especies; no se probó una corrección de profundidad de penetración (ATR) ni de ondas estacionarias (MirrIR), porque falta confirmar cómo se midió cada portaobjetos.
