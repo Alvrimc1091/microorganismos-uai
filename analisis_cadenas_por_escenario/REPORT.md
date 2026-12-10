@@ -110,3 +110,45 @@ Al excluir 900–1250 los dos grupos desaparecen y PC1 deja de dominar, pero apa
 Todas las S1 quedan sobre el nulo (≈ 0,50; p = 0,005, el mínimo posible); las S4 no (p entre 0,06 y 0,18). La silueta por clase en S1 sube al excluir 900–1250 (MirrIR 0,56 → 0,68; NORMAL 0,62 → 0,74) y la silueta por fecha baja (−0,07 → −0,18), pero cada fecha tiene una sola unidad de blanco, así que no se puede afirmar que la diferencia entre rangos sea real.
 
 **Advertencia sobre S1:** las muestras tienen una absorbancia máxima de ~0,03–0,06 y los blancos de ~0,3–0,4 (6 a 8 veces más). Un clasificador con sólo log(A máx) alcanza BA 0,82 (MirrIR) y 0,67 (NORMAL) entre fechas, así que parte importante de la separación de S1 es cantidad de material depositado y no necesariamente presencia del microorganismo. Corrección de método: en la primera versión de esta prueba los blancos quedaron sin unidad asignada (la concentración vacía producía una cadena nula), por eso se rehízo.
+
+
+## Anexo: ST vs EC por unidad, con filtro de señal, entre fechas y dentro del mismo día
+
+**Qué se hizo.** Cada espectro se promedió por unidad (archivo/fecha, tipo, concentración, portaobjetos) y se descartaron los espectros con A máx < 0,15 en la parte de señal alta (ver abajo). Clasificador PCA(10)+LDA, exactitud balanceada (BA), cuatro cadenas fijas (A: vapor, SG15 d1, 1700–1600, SNV; C: vapor, SG11 d2, MSC, 1800–900; D: SG11 d2, 1900–900, SNV, la del dashboard; F: SG11 d2, 1800–1300, SNV). Tres esquemas: **entre fechas** (dejar una fecha fuera), **mismo día, otro portaobjetos** (entrenar en uno, probar en el otro) y **mismo día, otra concentración** (dejar fuera un intervalo de concentración de 2 log).
+
+**Nulo.** Los dos portaobjetos de una preparación son gemelos (mismo tubo, misma concentración), así que la permutación mueve las etiquetas **por preparación** (archivo, especie, concentración), no por unidad. Con permutación por unidad los resultados de "otro portaobjetos" salían falsamente significativos por fuga entre gemelos; esa versión se descartó. Preparaciones independientes por especie y fecha: 3/2/4/4.
+
+| Cadena | Esquema | BA | Nulo (media) | p |
+|---|---|---|---|---|
+| A | entre fechas | 0,500 | 0,504 | 0,571 |
+| A | otro portaobjetos | 0,651 | 0,643 | 0,465 |
+| A | otra concentración | 0,490 | 0,493 | 0,522 |
+| C | entre fechas | 0,502 | 0,501 | 0,535 |
+| C | otro portaobjetos | 0,609 | 0,603 | 0,468 |
+| C | otra concentración | 0,562 | 0,496 | 0,173 |
+| D | entre fechas | 0,623 | 0,502 | 0,050 |
+| D | otro portaobjetos | 0,755 | 0,643 | 0,053 |
+| D | otra concentración | 0,594 | 0,493 | 0,063 |
+| F | entre fechas | 0,570 | 0,500 | 0,163 |
+| F | otro portaobjetos | 0,714 | 0,652 | 0,216 |
+| F | otra concentración | 0,583 | 0,500 | 0,146 |
+
+Archivos: `st_vs_ec_por_unidad_nulo_por_preparacion.csv` (resumen y nulo), `st_vs_ec_por_unidad_folds.csv` (BA por pliegue).
+
+**Lectura.** Ninguna cadena separa ST de EC de forma robusta ni entre fechas ni dentro del mismo día. La cadena D queda en el borde (p ≈ 0,05–0,06 en los tres esquemas), pero son 12 pruebas sin corrección por multiplicidad y D es justamente la cadena que usa 900–1250 cm⁻¹, donde está la banda de ~1060 que no es propia del microorganismo (anexo anterior). El límite es el número de preparaciones independientes (2–4 por especie y fecha) y la señal débil de las películas delgadas, no la cadena de preprocesamiento.
+
+**Señal alta (24-11, A máx ≥ 0,15, n = 36 espectros).** Sólo los grupos con concentración nominal 8–9 tienen señal fuerte (mediana de A máx ≈ 0,27–0,35; EC 4 tiene 0,53 con 3 espectros), de modo que ST vs EC con señal alta existe en la práctica sólo el 24-11 y sólo se puede mirar dentro del día, de forma descriptiva. Distancia media 1−r entre promedios de grupo:
+
+| Tipo de par | Cadena D | Cadena F |
+|---|---|---|
+| misma preparación, otro portaobjetos | 0,131 | 0,117 |
+| misma especie, otra concentración, mismo portaobjetos | 0,240 | 0,214 |
+| otra especie, mismo portaobjetos | 0,154 | 0,134 |
+
+La diferencia entre especies no es mayor que la diferencia entre concentraciones de la misma especie. En el PCA (figura) PC1 ordena por concentración (10⁴–10⁵ a la izquierda, 10⁸–10⁹ a la derecha), no por especie.
+
+![PCA de los espectros de señal alta del 24-11](fig_2411_senal_alta.png)
+
+*Cadena D (SG11 d2, 1900–900, SNV, sin vapor). (a) color por especie; (b) los mismos puntos por concentración nominal. Círculo: MirrIR; triángulo: portaobjetos normal.*
+
+**Salvedades.** Los grupos son de 2–6 espectros y la concentración es nominal (±1 log). Con 10⁸–10⁹ en unos pocos grupos, no se puede separar concentración de portaobjetos ni de preparación. Hay también un 08-10 en SF con ST y EC a 10⁷ y 10⁹, pero con ~2 espectros por concentración y otro medio, así que no se usó.

@@ -1,0 +1,97 @@
+cadena,esquema,fold,BA
+A vapor·SG15 d1·1700-1600·SNV,entre fechas,1211,0.5
+A vapor·SG15 d1·1700-1600·SNV,entre fechas,1711,0.5
+A vapor·SG15 d1·1700-1600·SNV,entre fechas,2411,0.5
+A vapor·SG15 d1·1700-1600·SNV,entre fechas,2511,0.5
+A vapor·SG15 d1·1700-1600·SNV,mismo día: otro portaobjetos,1211MIRRIR,0.8333333333333333
+A vapor·SG15 d1·1700-1600·SNV,mismo día: otro portaobjetos,1211NORMAL,0.75
+A vapor·SG15 d1·1700-1600·SNV,mismo día: otro portaobjetos,1711MIRRIR,1.0
+A vapor·SG15 d1·1700-1600·SNV,mismo día: otro portaobjetos,1711NORMAL,0.75
+A vapor·SG15 d1·1700-1600·SNV,mismo día: otro portaobjetos,2411MIRRIR,0.5
+A vapor·SG15 d1·1700-1600·SNV,mismo día: otro portaobjetos,2411NORMAL,0.625
+A vapor·SG15 d1·1700-1600·SNV,mismo día: otro portaobjetos,2511MIRRIR,0.375
+A vapor·SG15 d1·1700-1600·SNV,mismo día: otro portaobjetos,2511NORMAL,0.375
+A vapor·SG15 d1·1700-1600·SNV,mismo día: otra concentración,1211b2,0.5
+A vapor·SG15 d1·1700-1600·SNV,mismo día: otra concentración,1211b4,0.75
+A vapor·SG15 d1·1700-1600·SNV,mismo día: otra concentración,1211b6,0.75
+A vapor·SG15 d1·1700-1600·SNV,mismo día: otra concentración,1711b4,0.5
+A vapor·SG15 d1·1700-1600·SNV,mismo día: otra concentración,1711b6,0.5
+A vapor·SG15 d1·1700-1600·SNV,mismo día: otra concentración,2411b2,0.25
+A vapor·SG15 d1·1700-1600·SNV,mismo día: otra concentración,2411b4,0.5
+A vapor·SG15 d1·1700-1600·SNV,mismo día: otra concentración,2411b6,0.25
+A vapor·SG15 d1·1700-1600·SNV,mismo día: otra concentración,2411b8,0.5
+A vapor·SG15 d1·1700-1600·SNV,mismo día: otra concentración,2511b2,0.625
+A vapor·SG15 d1·1700-1600·SNV,mismo día: otra concentración,2511b4,0.5
+A vapor·SG15 d1·1700-1600·SNV,mismo día: otra concentración,2511b6,0.25
+C vapor·SG11 d2·MSC·1800-900,entre fechas,1211,0.6333333333333333
+C vapor·SG11 d2·MSC·1800-900,entre fechas,1711,0.5
+C vapor·SG11 d2·MSC·1800-900,entre fechas,2411,0.375
+C vapor·SG11 d2·MSC·1800-900,entre fechas,2511,0.5
+C vapor·SG11 d2·MSC·1800-900,mismo día: otro portaobjetos,1211MIRRIR,0.3333333333333333
+C vapor·SG11 d2·MSC·1800-900,mismo día: otro portaobjetos,1211NORMAL,0.41666666666666663
+C vapor·SG11 d2·MSC·1800-900,mismo día: otro portaobjetos,1711MIRRIR,0.75
+C vapor·SG11 d2·MSC·1800-900,mismo día: otro portaobjetos,1711NORMAL,0.5
+C vapor·SG11 d2·MSC·1800-900,mismo día: otro portaobjetos,2411MIRRIR,1.0
+C vapor·SG11 d2·MSC·1800-900,mismo día: otro portaobjetos,2411NORMAL,0.75
+C vapor·SG11 d2·MSC·1800-900,mismo día: otro portaobjetos,2511MIRRIR,0.625
+C vapor·SG11 d2·MSC·1800-900,mismo día: otro portaobjetos,2511NORMAL,0.5
+C vapor·SG11 d2·MSC·1800-900,mismo día: otra concentración,1211b2,0.5
+C vapor·SG11 d2·MSC·1800-900,mismo día: otra concentración,1211b4,0.5
+C vapor·SG11 d2·MSC·1800-900,mismo día: otra concentración,1211b6,0.5
+C vapor·SG11 d2·MSC·1800-900,mismo día: otra concentración,1711b4,0.5
+C vapor·SG11 d2·MSC·1800-900,mismo día: otra concentración,1711b6,0.5
+C vapor·SG11 d2·MSC·1800-900,mismo día: otra concentración,2411b2,0.5
+C vapor·SG11 d2·MSC·1800-900,mismo día: otra concentración,2411b4,0.5
+C vapor·SG11 d2·MSC·1800-900,mismo día: otra concentración,2411b6,1.0
+C vapor·SG11 d2·MSC·1800-900,mismo día: otra concentración,2411b8,0.5
+C vapor·SG11 d2·MSC·1800-900,mismo día: otra concentración,2511b2,0.5
+C vapor·SG11 d2·MSC·1800-900,mismo día: otra concentración,2511b4,0.75
+C vapor·SG11 d2·MSC·1800-900,mismo día: otra concentración,2511b6,0.5
+D SG11 d2·1900-900·SNV,entre fechas,1211,0.6166666666666667
+D SG11 d2·1900-900·SNV,entre fechas,1711,0.875
+D SG11 d2·1900-900·SNV,entre fechas,2411,0.5
+D SG11 d2·1900-900·SNV,entre fechas,2511,0.5
+D SG11 d2·1900-900·SNV,mismo día: otro portaobjetos,1211MIRRIR,0.6666666666666666
+D SG11 d2·1900-900·SNV,mismo día: otro portaobjetos,1211NORMAL,0.75
+D SG11 d2·1900-900·SNV,mismo día: otro portaobjetos,1711MIRRIR,1.0
+D SG11 d2·1900-900·SNV,mismo día: otro portaobjetos,1711NORMAL,0.75
+D SG11 d2·1900-900·SNV,mismo día: otro portaobjetos,2411MIRRIR,1.0
+D SG11 d2·1900-900·SNV,mismo día: otro portaobjetos,2411NORMAL,0.75
+D SG11 d2·1900-900·SNV,mismo día: otro portaobjetos,2511MIRRIR,0.625
+D SG11 d2·1900-900·SNV,mismo día: otro portaobjetos,2511NORMAL,0.5
+D SG11 d2·1900-900·SNV,mismo día: otra concentración,1211b2,1.0
+D SG11 d2·1900-900·SNV,mismo día: otra concentración,1211b4,0.5
+D SG11 d2·1900-900·SNV,mismo día: otra concentración,1211b6,0.75
+D SG11 d2·1900-900·SNV,mismo día: otra concentración,1711b4,0.5
+D SG11 d2·1900-900·SNV,mismo día: otra concentración,1711b6,0.5
+D SG11 d2·1900-900·SNV,mismo día: otra concentración,2411b2,0.5
+D SG11 d2·1900-900·SNV,mismo día: otra concentración,2411b4,0.5
+D SG11 d2·1900-900·SNV,mismo día: otra concentración,2411b6,0.75
+D SG11 d2·1900-900·SNV,mismo día: otra concentración,2411b8,0.5
+D SG11 d2·1900-900·SNV,mismo día: otra concentración,2511b2,0.625
+D SG11 d2·1900-900·SNV,mismo día: otra concentración,2511b4,0.5
+D SG11 d2·1900-900·SNV,mismo día: otra concentración,2511b6,0.5
+F SG11 d2·1800-1300·SNV,entre fechas,1211,0.7166666666666667
+F SG11 d2·1800-1300·SNV,entre fechas,1711,0.5
+F SG11 d2·1800-1300·SNV,entre fechas,2411,0.5625
+F SG11 d2·1800-1300·SNV,entre fechas,2511,0.5
+F SG11 d2·1800-1300·SNV,mismo día: otro portaobjetos,1211MIRRIR,0.8333333333333333
+F SG11 d2·1800-1300·SNV,mismo día: otro portaobjetos,1211NORMAL,0.5
+F SG11 d2·1800-1300·SNV,mismo día: otro portaobjetos,1711MIRRIR,0.75
+F SG11 d2·1800-1300·SNV,mismo día: otro portaobjetos,1711NORMAL,1.0
+F SG11 d2·1800-1300·SNV,mismo día: otro portaobjetos,2411MIRRIR,0.875
+F SG11 d2·1800-1300·SNV,mismo día: otro portaobjetos,2411NORMAL,0.75
+F SG11 d2·1800-1300·SNV,mismo día: otro portaobjetos,2511MIRRIR,0.625
+F SG11 d2·1800-1300·SNV,mismo día: otro portaobjetos,2511NORMAL,0.375
+F SG11 d2·1800-1300·SNV,mismo día: otra concentración,1211b2,1.0
+F SG11 d2·1800-1300·SNV,mismo día: otra concentración,1211b4,0.75
+F SG11 d2·1800-1300·SNV,mismo día: otra concentración,1211b6,1.0
+F SG11 d2·1800-1300·SNV,mismo día: otra concentración,1711b4,0.5
+F SG11 d2·1800-1300·SNV,mismo día: otra concentración,1711b6,0.5
+F SG11 d2·1800-1300·SNV,mismo día: otra concentración,2411b2,0.0
+F SG11 d2·1800-1300·SNV,mismo día: otra concentración,2411b4,0.5
+F SG11 d2·1800-1300·SNV,mismo día: otra concentración,2411b6,0.75
+F SG11 d2·1800-1300·SNV,mismo día: otra concentración,2411b8,0.5
+F SG11 d2·1800-1300·SNV,mismo día: otra concentración,2511b2,0.5
+F SG11 d2·1800-1300·SNV,mismo día: otra concentración,2511b4,0.5
+F SG11 d2·1800-1300·SNV,mismo día: otra concentración,2511b6,0.5
