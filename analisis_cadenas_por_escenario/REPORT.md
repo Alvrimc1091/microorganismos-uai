@@ -152,3 +152,65 @@ La diferencia entre especies no es mayor que la diferencia entre concentraciones
 *Cadena D (SG11 d2, 1900–900, SNV, sin vapor). (a) color por especie; (b) los mismos puntos por concentración nominal. Círculo: MirrIR; triángulo: portaobjetos normal.*
 
 **Salvedades.** Los grupos son de 2–6 espectros y la concentración es nominal (±1 log). Con 10⁸–10⁹ en unos pocos grupos, no se puede separar concentración de portaobjetos ni de preparación. Hay también un 08-10 en SF con ST y EC a 10⁷ y 10⁹, pero con ~2 espectros por concentración y otro medio, así que no se usó.
+
+
+## Anexo: restar el blanco pareado y repetir ST vs EC
+
+**Qué se hizo.** A cada espectro de ST o EC se le asignó el promedio de los blancos del mismo día, portaobjetos y medio (1–10 blancos por grupo; el 14-10 en BPW tiene uno solo). Tres versiones: **directa** (muestra − blanco), **escalada 900–1800** (muestra − α·blanco − desplazamiento, α por mínimos cuadrados en 900–1800 cm⁻¹) y **escalada 1000–1150** (α ajustado sólo en la banda del medio). Se usaron las mismas 63 unidades (305 espectros con A máx ≥ 0,03 y blanco pareado), las cuatro cadenas (A, C, D, F), las tres validaciones del anexo anterior y el nulo por preparación (200 permutaciones). Resultados en `st_vs_ec_resta_blanco_resultados.csv`.
+
+![ST vs EC con y sin restar el blanco](fig_resta_blanco_ST_vs_EC.png)
+
+*(a) Ejemplo del 25-11. (b) Exactitud balanceada; * = p < 0,05 sin corregir por las 48 pruebas.*
+
+**Lectura.**
+- Las muestras equivalen a ~0,1 veces el blanco (α mediana 0,11). La resta directa queda dominada por el blanco (A máx mediana del residuo −0,024) y no es interpretable como espectro de microorganismo.
+- La banda de ~1060 cm⁻¹ **no desaparece** al restar (panel a): la muestra la tiene más intensa de lo que el blanco escalado explica.
+- Entre fechas sigue sin separar: BA 0,45–0,58 en las 16 combinaciones, y sólo una (cadena D, escalada 900–1800, 0,58) con p < 0,05. Con otro portaobjetos: BA 0,51–0,67 y sólo una con p < 0,05.
+- El único patrón llamativo es "mismo día, otra concentración": 8 de 16 combinaciones restadas con p < 0,05 (BA 0,58–0,67), contra 0 de 4 sin restar (p ≥ 0,065). En total, 10 de 48 pruebas con p < 0,05; por azar se esperarían ~2–3 (las pruebas están correlacionadas, así que no es una cuenta exacta).
+- **Ese patrón no es confiable.** En ese esquema el nulo queda bajo 0,5 (media 0,36–0,48) y la permutación por preparación no conserva cómo se reparten las concentraciones entre especies. Además, ni log(A máx), ni α, ni la concentración nominal solos clasifican la especie (BA 0,41–0,53, p ≥ 0,066; `st_vs_ec_resta_blanco_control_amplitud_concentracion.csv`), de modo que no se explica por amplitud o concentración simples.
+- **Advertencia de reproducibilidad:** sin restar, la cadena D entre fechas da aquí BA 0,48 (p = 0,64), no 0,62 (p = 0,05) como en el anexo por unidad. La diferencia viene de qué unidades entran (aquí sólo las con blanco pareado y A máx ≥ 0,03). Que el resultado "borderline" dependa de ese filtro confirma que no hay una señal sólida.
+
+**Conclusión:** restar el blanco pareado no hace aparecer una separación ST vs EC robusta; sólo queda una pista débil dentro del día que no resiste las salvedades anteriores.
+
+## Anexo: de dónde viene la variación y cuántas preparaciones harían falta
+
+**Descomposición** (suma de cuadrados secuencial del espectro preprocesado, 305 espectros, 63 unidades, 38 preparaciones; orden: fecha, portaobjetos, especie, concentración, preparación, portaobjetos dentro de la preparación, réplicas; `varianza_por_factor_secuencial.csv`):
+
+| Factor | Cadena D (1900–900) | Cadena F (1800–1300) |
+|---|---|---|
+| Fecha | 32,6 % | 31,7 % |
+| Preparación (resto) | 26,1 % | 38,0 % |
+| Réplicas dentro de la unidad | 27,9 % | 9,4 % |
+| Concentración nominal | 9,2 % | 18,5 % |
+| Portaobjetos dentro de la preparación | 3,7 % | 2,2 % |
+| Portaobjetos | 0,2 % | 0,2 % |
+| **Especie** | **0,3 %** | **0,2 %** |
+
+Si la especie entra primero, explica 0,7 % (D) y 0,6 % (F). La prueba de especie con el denominador correcto (variación entre preparaciones, no entre réplicas) da F = 0,36 (p = 0,72, D) y F = 0,16 (p = 0,67, F), con 500 permutaciones por preparación dentro de fecha (`prueba_especie_denominador_preparacion.csv`).
+
+**Potencia simulada.** Modelo: 10 dimensiones, ruido entre preparaciones con la covarianza estimada de los residuos (cadena D), desfase por fecha de varianza igual a la de las preparaciones (estimación gruesa, MS fecha/MS preparación ≈ 7 con ~6 preparaciones por fecha), una diferencia de especie δ (distancia de Mahalanobis en unidades de ruido), PCA-LDA dejando una fecha fuera, 200 experimentos por punto (`potencia_simulada_ST_vs_EC*.csv`). El techo teórico de exactitud es Φ(δ/2): 0,69 con δ = 1, 0,77 con 1,5, 0,84 con 2.
+
+![Variación y potencia](fig_varianza_y_potencia.png)
+
+*(a) Reparto de la variación. (b, c) Probabilidad de BA ≥ 0,70 con 5 fechas, con y sin centrar cada fecha.*
+
+- **Los datos actuales son compatibles con δ ≲ 1:** con ese δ el modelo reproduce BA 0,56–0,67 y los observados están en 0,45–0,62. Un δ ≥ 2 daría BA ≥ 0,68 y no se observa.
+- Con δ = 1 **no se llega a BA 0,70 con ningún número de preparaciones** (P ≈ 0,3 como máximo): el límite es la señal frente al ruido entre preparaciones, no el tamaño de la muestra.
+- Con 5 fechas y **centrando cada fecha** (restar el promedio de la fecha; exige que cada fecha tenga ambas especies en igual número): δ = 2 se alcanza con 2–3 preparaciones por especie y fecha (P = 0,88); δ = 1,5 necesita ≥ 8 (P = 0,82). Con 3 fechas, δ = 1,5 necesita 16 y δ = 2, 6.
+- **Sin centrar**, el desfase entre fechas pone un tope: con δ = 2 la probabilidad nunca pasa de 0,70 aunque se agreguen preparaciones; sólo δ = 3 funciona.
+- Lo que más ayudaría al diseño: medir ambas especies **el mismo día y en igual número**, y centrar por fecha. Agregar réplicas de espectro rinde poco: las réplicas son 9–28 % de la variación y la variación entre preparaciones es 26–38 %.
+
+**Salvedades:** covarianza estimada con 38 preparaciones; un solo eje discriminante y ruido gaussiano; el desfase por fecha (λ = 1) es una estimación gruesa; los números son un orden de magnitud.
+
+## Anexo: ¿el espectro predice la concentración?
+
+Regresión PLS (3 componentes) de la concentración nominal sobre los promedios por unidad, dejando fuera una fecha o una preparación completa (los dos portaobjetos juntos). El nulo permuta las concentraciones entre preparaciones dentro de cada fecha (100–200 permutaciones; `pls_concentracion_resultados.csv`, `pls_concentracion_sin_senal_fuerte.csv`).
+
+![Predicción de concentración](fig_pls_concentracion.png)
+
+*(a) 63 unidades (cadena C). (b) Sin las 11 unidades de señal fuerte (A máx ≥ 0,15), que incluyen todas las de concentración 8–9.*
+
+- **Con todas las unidades sí predice:** dejando una fecha fuera, RMSE 1,5–1,7 log contra 2,06 prediciendo el promedio (cociente 0,73–0,82; p ≤ 0,01), Spearman 0,37–0,60 (0,24–0,50 dentro de cada fecha). Sólo Salmonella con la cadena C: ρ = 0,66 (0,78 dentro de la fecha). Con E. coli no es consistente (RMSE peor que el promedio con C y F).
+- **Pero lo impulsan las unidades de señal fuerte.** Sin ellas (52 unidades, conc ≤ 7), el RMSE no mejora al promedio (cociente 0,99–1,60); sólo quedan correlaciones débiles (ρ 0,09–0,39).
+- Las 11 unidades fuertes vienen de tres fechas. Las de concentración 8–9 tienen A máx ≈ 0,34–0,38 en 14-10 y 24-11, pero también hay unidades fuertes a concentración 2, 5, 6 y 7 (24-11, 12-11), de modo que la amplitud no es función simple de la concentración nominal (Spearman A máx–concentración por fecha entre −0,27 y 0,82). Una unidad de E. coli 12-11 a 10⁶ tiene A máx 1,06 y conviene revisarla.
+- **Lectura:** con este protocolo el espectro distingue las concentraciones más altas (≈10⁸–10⁹ nominal) del resto, pero no calibra por debajo de eso. Un límite de detección aproximado de ~10⁸ UFC/mL nominal es lo que sostienen estos datos; el real puede ser menor, pero no se ve aquí. El error de predicción (≥ 1,5 log) es mayor que la incertidumbre de ±1 de la concentración nominal.
