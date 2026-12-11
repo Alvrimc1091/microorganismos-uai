@@ -1,0 +1,78 @@
+grupo,factor,nivel,rango_medio_silhouette,n_escenarios
+bio_todo/ST-EC,win,W1_1900-900,0.484,25
+bio_todo/ST-EC,win,W2_1800-900,0.485,25
+bio_todo/ST-EC,win,W3_1800-1300,0.516,25
+bio_todo/ST-EC,win,W4_1700-1500,0.505,25
+bio_todo/ST-EC,win,W5_1500-900,0.493,25
+bio_todo/ST-EC,win,W6_1300-900,0.528,25
+bio_todo/ST-EC,win,W7_CH+1800-900,0.491,25
+bio_todo/ST-EC,tr,d1,0.536,25
+bio_todo/ST-EC,tr,d2_11,0.549,25
+bio_todo/ST-EC,tr,d2_15,0.548,25
+bio_todo/ST-EC,tr,d2_21,0.544,25
+bio_todo/ST-EC,tr,lin,0.468,25
+bio_todo/ST-EC,tr,raw,0.429,25
+bio_todo/ST-EC,tr,sg0,0.429,25
+bio_todo/ST-EC,norm,l2,0.511,25
+bio_todo/ST-EC,norm,msc,0.507,25
+bio_todo/ST-EC,norm,none,0.462,25
+bio_todo/ST-EC,norm,snv,0.522,25
+bio_todo/ST-EC,vap,no,0.498,25
+bio_todo/ST-EC,vap,si,0.502,25
+bio_todo/ST-EC,blk,no,0.497,25
+bio_todo/ST-EC,blk,si,0.509,25
+bio_todo/ST-EC,pol,A<0.03,0.479,25
+bio_todo/ST-EC,pol,ambas,0.498,25
+bio_todo/ST-EC,pol,ninguna,0.49,25
+bio_todo/ST-EC,pol,replica,0.533,25
+blanco-vs-X,win,W1_1900-900,0.486,33
+blanco-vs-X,win,W2_1800-900,0.491,33
+blanco-vs-X,win,W3_1800-1300,0.605,33
+blanco-vs-X,win,W4_1700-1500,0.609,33
+blanco-vs-X,win,W5_1500-900,0.444,33
+blanco-vs-X,win,W6_1300-900,0.386,33
+blanco-vs-X,win,W7_CH+1800-900,0.486,33
+blanco-vs-X,tr,d1,0.523,33
+blanco-vs-X,tr,d2_11,0.591,33
+blanco-vs-X,tr,d2_15,0.586,33
+blanco-vs-X,tr,d2_21,0.57,33
+blanco-vs-X,tr,lin,0.425,33
+blanco-vs-X,tr,raw,0.405,33
+blanco-vs-X,tr,sg0,0.404,33
+blanco-vs-X,norm,l2,0.46,33
+blanco-vs-X,norm,msc,0.413,33
+blanco-vs-X,norm,none,0.628,33
+blanco-vs-X,norm,snv,0.499,33
+blanco-vs-X,vap,no,0.507,33
+blanco-vs-X,vap,si,0.494,33
+blanco-vs-X,blk,no,0.5,33
+blanco-vs-X,pol,A<0.03,0.445,33
+blanco-vs-X,pol,ambas,0.545,33
+blanco-vs-X,pol,ninguna,0.466,33
+blanco-vs-X,pol,replica,0.547,33
+par bio otros,win,W1_1900-900,0.498,16
+par bio otros,win,W2_1800-900,0.497,16
+par bio otros,win,W3_1800-1300,0.503,16
+par bio otros,win,W4_1700-1500,0.488,16
+par bio otros,win,W5_1500-900,0.488,16
+par bio otros,win,W6_1300-900,0.529,16
+par bio otros,win,W7_CH+1800-900,0.498,16
+par bio otros,tr,d1,0.509,16
+par bio otros,tr,d2_11,0.539,16
+par bio otros,tr,d2_15,0.513,16
+par bio otros,tr,d2_21,0.5,16
+par bio otros,tr,lin,0.476,16
+par bio otros,tr,raw,0.482,16
+par bio otros,tr,sg0,0.482,16
+par bio otros,norm,l2,0.507,16
+par bio otros,norm,msc,0.505,16
+par bio otros,norm,none,0.475,16
+par bio otros,norm,snv,0.513,16
+par bio otros,vap,no,0.497,16
+par bio otros,vap,si,0.503,16
+par bio otros,blk,no,0.499,16
+par bio otros,blk,si,0.502,16
+par bio otros,pol,A<0.03,0.442,16
+par bio otros,pol,ambas,0.538,16
+par bio otros,pol,ninguna,0.45,16
+par bio otros,pol,replica,0.568,16
