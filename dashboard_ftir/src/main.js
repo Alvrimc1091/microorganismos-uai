@@ -1,4 +1,5 @@
 import { parseSheetRows, parseName, jascoDate, toCommonAxis, preprocessBlocks, vaporFit, parseRanges, pca, TSNE, runUMAP, silhouette, autoParams, evaluateOutliers, rawQuality, spectrumQuality } from './core.js';
+import { renderGuia } from './guia.js';
 
 const $ = id => document.getElementById(id);
 const Plotly = window.Plotly, XLSX = window.XLSX;
@@ -26,6 +27,15 @@ function setRun(runDis, stopDis = true) {
   $('runBtn').disabled = $('runBtn2').disabled = runDis;
   $('stopBtn').disabled = $('stopBtn2').disabled = stopDis;
 }
+
+/* ---------- guía de archivos (ayuda memoria) ---------- */
+const normArch = a => String(a || '').toLowerCase().replace(/\.xlsx?$/, '').replace(/^[0-9a-f]{8}-/, '').trim();
+function guiaOnly(arch) {
+  if (!state.filters.archivo) return;
+  for (const [w] of uniqueVals('archivo')) setFilter('archivo', w, normArch(w) === arch.toLowerCase(), true);
+  onSelChange(); document.querySelector('.tab[data-p=p1]').click();
+}
+function guiaRefresh() { renderGuia(state.spectra, guiaOnly); }
 
 /* ---------- carga de archivos ---------- */
 async function loadFiles(fileList) {
@@ -60,6 +70,7 @@ function afterDataChange() {
   detectNumeric();
   addQualityCols();
   fillSelectors(); buildFilters(); buildGroupCols(); state.base = null; refreshAdvice(); refreshAuto();
+  guiaRefresh();
   const n = state.spectra.length;
   setRun(n < 1); $('oPrevBtn').disabled = n < 5;
   status(n ? `${n} espectros cargados.` : 'Sin datos.');
@@ -1034,6 +1045,6 @@ document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () =>
   document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === t.dataset.p));
   setTimeout(() => { ['plot', 'spec', 'scree', 'load', 'oPlot1', 'oPlot2'].forEach(i => { const e = $(i); if (e && e.data) Plotly.Plots.resize(e); }); if (P3 && $('plot3d').data) P3.Plots.resize($('plot3d')); }, 30);
 }));
-state.blocks = PRESETS.d2snv(); renderBlocks(); toggleBoxes(); fillSelectors(); refreshAuto();
+state.blocks = PRESETS.d2snv(); renderBlocks(); toggleBoxes(); fillSelectors(); refreshAuto(); guiaRefresh();
 restoreSaved();
 window.__ftir = { state, selected, groupEllipse, run, loadFiles, loadMeta, setBlocks, PRESETS, adviceList, previewOutliers, vaporModel }; // para pruebas

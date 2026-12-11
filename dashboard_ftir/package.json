@@ -1,6 +1,6 @@
 {
   "name": "dashboard-ftir",
-  "version": "7.6.0",
+  "version": "7.7.0",
   "description": "Dashboard FTIR (JASCO FT/IR-4600, ATR) para detección y diferenciación de Salmonella y E. coli: preprocesamiento por bloques, outliers, PCA, t-SNE y UMAP en 2D/3D",
   "scripts": {
     "build": "node build.mjs"
