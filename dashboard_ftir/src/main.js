@@ -1,5 +1,6 @@
 import { parseSheetRows, parseName, jascoDate, toCommonAxis, preprocessBlocks, vaporFit, parseRanges, pca, TSNE, runUMAP, silhouette, autoParams, evaluateOutliers, rawQuality, spectrumQuality } from './core.js';
 import { renderGuia } from './guia.js';
+import INV from './inventario_csv.json';
 
 const $ = id => document.getElementById(id);
 const Plotly = window.Plotly, XLSX = window.XLSX;
@@ -65,6 +66,7 @@ async function loadFiles(fileList) {
 }
 
 function afterDataChange() {
+  applyInventory();
   state.cols = [...BASE_COLS, 'acumulaciones'];
   for (const s of state.spectra) for (const k of Object.keys(s)) if (!['x', 'y', 'hoja'].includes(k) && !k.startsWith('_') && !state.cols.includes(k)) state.cols.push(k);
   detectNumeric();
@@ -122,24 +124,41 @@ function parseCSV(text) {
 }
 const keyOf = (a, h) => String(a).toLowerCase().replace(/\.xlsx?$/, '').replace(/^[0-9a-f]{8}-/, '').trim() + '|' + String(h).toLowerCase().replace(/\s+/g, ' ').trim();
 
-async function loadMeta(file) {
-  const rows = parseCSV(await file.text());
-  if (rows.length < 2) { log('CSV vacío.', true); return; }
+/* Une las filas de un CSV de metadatos (archivo + hoja + columnas) a los espectros `pool`; marca `_meta` (quién los puso). */
+function mergeMeta(rows, pool, tag) {
   const head = rows[0].map(h => h.trim());
   const ia = head.findIndex(h => h.toLowerCase() === 'archivo'), ih = head.findIndex(h => h.toLowerCase() === 'hoja');
-  if (ia < 0 || ih < 0) { log('El CSV necesita las columnas "archivo" y "hoja".', true); return; }
-  const idx = new Map(state.spectra.map(s => [keyOf(s.archivo, s.hoja), s]));
+  if (ia < 0 || ih < 0) return -1;
+  const idx = new Map(pool.map(s => [keyOf(s.archivo, s.hoja), s]));
   let matched = 0;
   for (const r of rows.slice(1)) {
-    const s = idx.get(keyOf(r[ia], r[ih])); if (!s) continue; matched++;
+    const s = idx.get(keyOf(r[ia], r[ih])); if (!s) continue; matched++; s._meta = tag;
     head.forEach((h, j) => {
       if (j === ia || j === ih || !h) return;
       const name = ALIAS[h.toLowerCase()] || h;
       s[name] = (r[j] ?? '').trim();
     });
   }
+  return matched;
+}
+async function loadMeta(file) {
+  const rows = parseCSV(await file.text());
+  if (rows.length < 2) { log('CSV vacío.', true); return; }
+  const matched = mergeMeta(rows, state.spectra, 'csv');
+  if (matched < 0) { log('El CSV necesita las columnas "archivo" y "hoja".', true); return; }
   log(`Metadatos: ${matched} de ${state.spectra.length} espectros emparejados (${rows.length - 1} filas en el CSV).`, matched < state.spectra.length);
   afterDataChange();
+}
+/* Inventario incorporado en el dashboard (el mismo CSV de inventario_datos/): se aplica solo a los espectros que aún no tienen
+   metadatos de ningún CSV, de modo que medio, portaobjetos, concentración, etc. coincidan con la «Guía de archivos» sin tener que
+   cargar el CSV a mano. Un CSV cargado por el usuario siempre tiene prioridad (marca _meta = 'csv'). */
+let invRows = null;
+function applyInventory() {
+  const pend = state.spectra.filter(s => !s._meta && !('concentracion_significado' in s) && !('grupo_enjuague' in s) && !('A_max_1800_900' in s));
+  if (!pend.length) return;
+  if (!invRows) invRows = parseCSV(INV.csv);
+  const n = mergeMeta(invRows, pend, 'inv');
+  if (n > 0) log(`Metadatos del inventario incorporado: ${n} de ${state.spectra.length} espectros (medio, portaobjetos, concentración, etc.). Si cargas tu propio CSV, este lo reemplaza.`);
 }
 
 /* ---------- selectores y filtros ---------- */

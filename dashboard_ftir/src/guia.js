@@ -9,7 +9,7 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 /* Descripciones «en palabras» (de lo que se ha ido aclarando sobre cada planilla). */
 const TXT = {
-  '0810_': 'Primer día. <b>Salmonella (ST)</b> y <b>E. coli (EC)</b> puras en medio <b>SF</b>, en cinco concentraciones (10¹ a 10⁹, de 2 en 2 log) con 2 réplicas cada una; blancos de SF y de BPW; y 2 espectros de <b>jugo de pollo</b>. Todo sobre portaobjetos MirrIR, con 32 acumulaciones.',
+  '0810_': 'Primer día. <b>Duplicados de Salmonella (ST) y E. coli (EC)</b> en las concentraciones indicadas (10¹, 10³, 10⁵, 10⁷ y 10⁹), <b>resuspendidos en suero salino (SF)</b>. Además se midieron <b>blancos</b> de suero salino y de agua peptonada (BPW) y 2 espectros de «<b>jugo de pollo</b>». 32 acumulaciones.',
   '1410': 'Solo <b>Salmonella</b> pura a 10⁵, 10⁷ y 10⁹, medida en <b>dos medios</b> (BPW y SF), 3 réplicas por condición, con 3 blancos de cada medio. MirrIR, 32 acumulaciones. Dos de los blancos están fechados el 08/10 y no el 14/10.',
   '1211': '<b>ST y EC puras en BPW</b> a 10³, 10⁴ y 10⁶ con 4 réplicas, sobre <b>los dos portaobjetos</b> (NORMAL y MirrIR), más 3 blancos de BPW por portaobjetos. Las hojas NORMAL no traen el portaobjetos escrito; se asumió NORMAL.',
   '1711': '<b>ST y EC puras en BPW</b> a 10⁴ y 10⁶ (6 réplicas, ambos portaobjetos); <b>mezclas ST+EC</b> (hojas «STEC») a 10⁴ y 10⁶ en <b>BPW y en SF</b> (2 réplicas); y blancos de BPW (6 por portaobjetos) y de SF (2 por portaobjetos). Es el único día con SF y BPW junto a los dos portaobjetos.',
@@ -73,7 +73,7 @@ export function renderGuia(spectra, onlyFile) {
   const box = document.getElementById('guia'); if (!box) return;
   const cnt = new Map(); for (const s of spectra || []) { const k = norm(s.archivo); cnt.set(k, (cnt.get(k) || 0) + 1); }
   const hay = cnt.size > 0;
-  let h = `<div class="note">Ayuda memoria de las ${GUIA.archivos.length} planillas (${GUIA.total} espectros). ${hay ? 'La insignia de cada ficha compara lo esperado con lo que tienes cargado.' : 'Aún no hay archivos cargados: carga las planillas para ver la comparación.'}</div>`;
+  let h = `<div class="note">Ayuda memoria de las ${GUIA.archivos.length} planillas (${GUIA.total} espectros). ${hay ? 'La insignia de cada ficha compara lo esperado con lo que tienes cargado. Los metadatos de estas fichas (medio, portaobjetos, concentración…) se aplican automáticamente a los espectros que coinciden.' : 'Aún no hay archivos cargados: carga las planillas para ver la comparación.'}</div>`;
   h += LEYENDA + '<h4 class="gh">Resumen: espectros por archivo y tipo</h4>' + matriz() + '<h4 class="gh">Ficha por archivo</h4><div class="gcards">';
   for (const a of GUIA.archivos) {
     const k = norm(a.archivo), got = cnt.get(k) || 0;
@@ -84,7 +84,16 @@ export function renderGuia(spectra, onlyFile) {
       <p>${TXT[a.archivo]}</p>${tablaArchivo(a)}${avisos ? `<ul class="gul gwarn">${avisos}</ul>` : ''}
       <div class="row"><button class="mini gonly" data-f="${esc(a.archivo)}" ${hay && got ? '' : 'disabled'} title="Deja marcado solo este archivo en los filtros y vuelve al gráfico">Dejar solo este archivo en el gráfico</button><span class="hint">Hojas de ejemplo: ${a.hojas_ej.map(esc).join(' … ')}</span></div></div>`;
   }
-  box.innerHTML = h + '</div>';
+  h += '</div>';
+  const conocidos = new Set(GUIA.archivos.map(a => a.archivo.toLowerCase()));
+  const extra = new Map();
+  for (const sp of spectra || []) { const k = norm(sp.archivo); if (conocidos.has(k)) continue; const e = extra.get(k) || { n: 0, f: new Set(), t: new Map() }; e.n++; e.f.add(sp.fecha); e.t.set(sp.tipo, (e.t.get(sp.tipo) || 0) + 1); extra.set(k, e); }
+  if (extra.size) {
+    h += '<h4 class="gh">Archivos cargados que no están en la guía</h4><div class="note">Estos archivos no tienen ficha ni metadatos del inventario: su medio, portaobjetos y concentración salen solo del nombre de cada hoja.</div><table class="gtab"><thead><tr><th>Archivo</th><th>Fecha(s)</th><th>Espectros</th><th>Tipos según el nombre de la hoja</th></tr></thead><tbody>';
+    for (const [k, e] of extra) h += `<tr><td><b>${esc(k)}</b></td><td>${[...e.f].filter(Boolean).sort().map(f => /^\d{4}-/.test(f) ? FECHA(f) : esc(f)).join(', ')}</td><td>${e.n}</td><td>${[...e.t].map(([t, n]) => `${esc(t)} (${n})`).join(', ')}</td></tr>`;
+    h += '</tbody></table>';
+  }
+  box.innerHTML = h;
   box.querySelectorAll('.gonly').forEach(b => b.addEventListener('click', () => onlyFile && onlyFile(b.dataset.f)));
 }
 export const GUIA_DATA = GUIA;

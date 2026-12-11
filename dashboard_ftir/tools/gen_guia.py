@@ -1,4 +1,5 @@
-"""Genera src/guia_data.json (datos de la pestaña «Guía de archivos») a partir del inventario por espectro.
+"""Genera src/guia_data.json (datos de la pestaña «Guía de archivos») y src/inventario_csv.json (el mismo inventario por espectro,
+incrustado para aplicarlo automáticamente como metadatos) a partir del inventario por espectro.
 Uso: python3 tools/gen_guia.py [inventario.csv]   (por defecto ../inventario_datos/inventario_espectros_FTIR.csv)"""
 import json, os, sys
 import pandas as pd
@@ -28,4 +29,5 @@ for a in ORDEN:
         'filas': [[r.tipo, r.medio, r.portaobjetos, r.conc, int(r.n)] for r in filas.itertuples()]})
 assert sum(x['n'] for x in out['archivos']) == out['total'] == 612
 json.dump(out, open(os.path.join(HERE, '..', 'src', 'guia_data.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+json.dump({'csv': open(src, encoding='utf-8').read()}, open(os.path.join(HERE, '..', 'src', 'inventario_csv.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 print('ok', out['total'], 'espectros;', {x['archivo']: x['notas'] for x in out['archivos']})
