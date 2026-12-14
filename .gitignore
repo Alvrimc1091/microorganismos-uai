@@ -1,2 +1,3 @@
 analisis_escenarios_por_dia/datos/esc2_raw.pkl
 __pycache__/
+analisis_escenarios_por_dia/datos/supervisado_*_raw.pkl

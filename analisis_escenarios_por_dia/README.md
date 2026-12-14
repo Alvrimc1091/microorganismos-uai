@@ -40,6 +40,14 @@ Salmonella y E. coli no forman grupos que resistan el azar en ningún día (p co
 - **Contrastes:** silhouette de la amplitud sola (log de A máx) y de la cadena D del dashboard (2ª derivada, SNV, 1900–900).
 - **Reglas del análisis:** no mezclar MirrIR y NORMAL (salvo el diagnóstico `portaobjetos`), no mezclar BPW y SF, concentraciones comparadas a ≤ 1 log.
 
+## Clasificación supervisada y bandas específicas (ST vs EC)
+
+- `esc_supervisado.py dentro` clasifica ST vs EC dejando fuera una preparación (p exacto por enumeración de todas las asignaciones, corregido por máximo sobre todas las configuraciones); `esc_supervisado.py mirrir` y `esc_supervisado.py normal` dejan fuera un día entero (BPW, 4 días; 1.000 permutaciones dentro de cada día). Tardan unos 20 min cada uno con 2 procesos.
+- `esc_bandas.py` calcula áreas de 10 bandas y 4 razones por preparación y las compara entre especies (por día y entre días).
+- `esc_figuras_supervisado.py` dibuja las 3 figuras (con el estilo de figuras de Claude Science usado en el documento; sin él salen con la tipografía de matplotlib).
+- Resultado: ningún día supera el techo del azar (p corregido ≥ 0,10; 5 de los 9 escenarios eran evaluables); entre días en MirrIR la mejor configuración da exactitud 0,71 con p corregido 0,17 (cadena D por defecto: 0,62, p = 0,027 sin corregir; se invierte en 25-11); ninguna banda es significativa. En 24-11 y 25-11 la preparación más parecida a cada una suele ser de la otra especie y de concentración vecina.
+- Tablas: `datos/tabla_supervisado_dentro_del_dia.csv`, `datos/tabla_supervisado_entre_dias_*.csv`, `datos/tabla_bandas_por_dia.csv`, `datos/tabla_bandas_entre_dias.csv`. Los `.pkl` de resultados crudos no se versionan.
+
 ## Límites
 
 - 2 a 5 preparaciones por clase; en 17-11 y 27-11 hay 2, así que el p mínimo es 0,33.
