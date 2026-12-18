@@ -1,13 +1,13 @@
 """Utilidades compartidas del análisis ST vs EC por unidad (unidad = fecha, especie, concentración, portaobjetos, medio)."""
 import warnings; warnings.filterwarnings('ignore')
-import numpy as np, pandas as pd, sys
+import numpy as np, pandas as pd, os, sys
 sys.path.insert(0, '/home/claude/results')
 import ftir_chain as fc, ftir_sweep as fs
 from sklearn.cross_decomposition import PLSRegression
 from scipy.stats import spearmanr
 
-CACHE = '/home/claude/results/.cache/spectra_both.npz'
-INV = '/home/claude/results/inventario_espectros_FTIR.csv'
+CACHE = os.environ.get('FTIR_CACHE', '/home/claude/results/.cache/spectra_both.npz')
+INV = os.environ.get('FTIR_INV', '/home/claude/results/inventario_espectros_FTIR.csv')
 CH = {'A': dict(sg=(15, 3, 1), base=None, norm='snv', rng='1700-1600', vap=1),
       'C': dict(sg=(11, 3, 2), base=None, norm='msc', rng='1800-900', vap=1),
       'D': dict(sg=(11, 3, 2), base=None, norm='snv', rng='1900-900', vap=0),
