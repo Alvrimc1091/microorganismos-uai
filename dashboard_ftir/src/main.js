@@ -1,5 +1,5 @@
 import { parseSheetRows, parseName, jascoDate, toCommonAxis, preprocessBlocks, vaporFit, parseRanges, pca, TSNE, runUMAP, silhouette, autoParams, evaluateOutliers, rawQuality, spectrumQuality } from './core.js';
-import { renderGuia } from './guia.js';
+import { renderGuia, norm as normArch } from './guia.js';
 import INV from './inventario_csv.json';
 
 const $ = id => document.getElementById(id);
@@ -8,7 +8,7 @@ const state = {
   spectra: [], cols: [], numeric: new Set(), filters: {}, excluded: new Set(), pick: [], fcb: {}, runSig: null, result: null, running: false, stop: false,
   blocks: [], base: null, vapor: null, groupCols: new Set(['archivo', 'tipo', 'concentracion', 'portaobjetos', 'medio']), lastOut: null,
 };
-const BASE_COLS = ['archivo', 'fecha', 'tipo', 'concentracion', 'portaobjetos', 'medio', 'replica'];
+const BASE_COLS = ['archivo', 'fecha', 'tipo', 'concentracion', 'portaobjetos', 'medio', 'replica', 'version'];
 const FORCE_CAT = new Set(['replica', 'concentracion', 'conc_log10_nominal']);
 const ALIAS = { conc_log10_nominal: 'concentracion', conc: 'concentracion', slide: 'portaobjetos', fecha_medicion: 'fecha' };
 const OKABE = ['#0072B2', '#D55E00', '#009E73', '#CC79A7', '#E69F00', '#56B4E9', '#A68A00', '#555555'];
@@ -30,10 +30,10 @@ function setRun(runDis, stopDis = true) {
 }
 
 /* ---------- guía de archivos (ayuda memoria) ---------- */
-const normArch = a => String(a || '').toLowerCase().replace(/\.xlsx?$/, '').replace(/^[0-9a-f]{8}-/, '').trim();
+
 function guiaOnly(arch) {
   if (!state.filters.archivo) return;
-  for (const [w] of uniqueVals('archivo')) setFilter('archivo', w, normArch(w) === arch.toLowerCase(), true);
+  for (const [w] of uniqueVals('archivo')) setFilter('archivo', w, normArch(w) === normArch(arch), true);
   onSelChange(); document.querySelector('.tab[data-p=p1]').click();
 }
 function guiaRefresh() { renderGuia(state.spectra, guiaOnly); }
@@ -122,7 +122,7 @@ function parseCSV(text) {
   if (cur || row.length) { row.push(cur); rows.push(row); }
   return rows.filter(r => r.length > 1 || (r[0] || '').trim());
 }
-const keyOf = (a, h) => String(a).toLowerCase().replace(/\.xlsx?$/, '').replace(/^[0-9a-f]{8}-/, '').trim() + '|' + String(h).toLowerCase().replace(/\s+/g, ' ').trim();
+const keyOf = (a, h) => normArch(a) + '|' + String(h).toLowerCase().replace(/\s+/g, ' ').trim();
 
 /* Une las filas de un CSV de metadatos (archivo + hoja + columnas) a los espectros `pool`; marca `_meta` (quién los puso). */
 function mergeMeta(rows, pool, tag) {
@@ -174,14 +174,22 @@ function uniqueVals(col) {
   return [...set.entries()].sort((a, b) => sortKey(a[0]).localeCompare(sortKey(b[0]), undefined, { numeric: true }));
 }
 function sortKey(v) { const m = String(v).match(/^\d+(\.\d+)?/); return m ? m[0].padStart(8, '0') + v : String(v); }
-const FILTER_COLS = ['tipo', 'portaobjetos', 'medio', 'concentracion', 'archivo', 'fecha', 'grupo_enjuague'];
+/* `posicion_bloque` (1, 2 o 3) sólo existe en la planilla 1612: es el lugar que ocupó cada medición dentro del
+   bloque seguido de su clase. Se filtra porque ahí los espectros se agrupan por esa variable y no por la clase
+   (silueta +0,48 contra -0,03); el resto de los archivos la dejan vacía. */
+const FILTER_COLS = ['tipo', 'portaobjetos', 'medio', 'tratamiento', 'concentracion', 'version', 'archivo', 'fecha', 'grupo_enjuague', 'posicion_bloque'];
+/* Valores que arrancan DESMARCADOS. 1512 trae cada espectro dos veces (ORIGINAL y CORREGIDO): si entran ambos,
+   cada punto del gráfico aparece duplicado y el PCA se calcula sobre pares casi idénticos. Por defecto se deja
+   ORIGINAL; marcar CORREGIDO a mano es un clic, y el aviso de la Guía lo explica. */
+const FILTER_OFF = { version: v => v === 'CORREGIDO' };
 function buildFilters() {
   const box = $('filters'); box.innerHTML = ''; state.filters = {}; state.fcb = {};
   for (const col of FILTER_COLS) {
     if (!state.cols.includes(col)) continue;
     const vals = uniqueVals(col);
     if (vals.length < 2 && col !== 'tipo') continue;
-    state.filters[col] = new Set(vals.map(v => v[0])); state.fcb[col] = {};
+    const off = FILTER_OFF[col];
+    state.filters[col] = new Set(vals.map(v => v[0]).filter(v => !(off && off(v)))); state.fcb[col] = {};
     const d = document.createElement('details'); if (col === 'tipo' || col === 'concentracion') d.open = true;
     d.innerHTML = `<summary>${col} (${vals.length})</summary><div class="ftools"><button class="mini" data-a="all">Todos</button><button class="mini" data-a="none">Ninguno</button><button class="mini" data-a="inv">Invertir</button></div><div class="chk"></div>`;
     d.querySelector('.ftools').addEventListener('click', e => {
@@ -191,7 +199,7 @@ function buildFilters() {
     });
     const c = d.querySelector('.chk');
     for (const [v, n] of vals) {
-      const l = document.createElement('label'); l.innerHTML = `<input type="checkbox" checked><span>${v === '' ? '(vacío)' : v} <small style="color:var(--mute)">${n}</small><a class="solo" title="Dejar solo este valor">solo</a></span>`;
+      const l = document.createElement('label'); l.innerHTML = `<input type="checkbox" ${state.filters[col].has(v) ? 'checked' : ''}><span>${v === '' ? '(vacío)' : v} <small style="color:var(--mute)">${n}</small><a class="solo" title="Dejar solo este valor">solo</a></span>`;
       const inp = l.querySelector('input'); state.fcb[col][v] = inp;
       inp.addEventListener('change', e => { setFilter(col, v, e.target.checked, true); onSelChange(); });
       l.querySelector('.solo').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); for (const [w] of vals) setFilter(col, w, w === v, true); onSelChange(); });

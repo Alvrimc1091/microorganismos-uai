@@ -3,7 +3,8 @@
 import GUIA from './guia_data.json';
 
 const FECHA = f => { const [y, m, d] = f.split('-'); return `${d}/${m}/${y}`; };
-const norm = a => String(a || '').toLowerCase().replace(/\.xlsx?$/, '').replace(/^[0-9a-f]{8}-/, '').trim();
+/* Nombre de archivo comparable: sin extensión, sin prefijo de subida y sin «_» final (el inventario dice 0810_ y la planilla puede llamarse 0810.xlsx). */
+export const norm = a => String(a || '').toLowerCase().replace(/\.xlsx?$/, '').replace(/^[0-9a-f]{8}-/, '').trim().replace(/_+$/, '');
 const sup = c => c === '' ? '—' : `10<sup>${String(c).replace('-', '–')}</sup>`;
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
@@ -18,7 +19,10 @@ const TXT = {
   '2511': '<b>ST y EC puras en BPW</b> a 10², 10³, 10⁴ y 10⁶ con <b>10 réplicas</b> cada una, sobre ambos portaobjetos, y 10 blancos por portaobjetos. Es el archivo más grande y el de mejor replicación.',
   '2711_M': '<b>Mezclas ST+EC</b> a 10⁴, 10⁶ y 10⁸ con 6 réplicas, sobre ambos portaobjetos, y 4 blancos de BPW por portaobjetos.',
   '2711_E_N': '<b>Enjuagues sobre portaobjetos NORMAL</b>: enjuague <b>sin inocular</b> (10⁷ y 10⁹ = recuento de flora total, no Salmonella) y enjuague <b>inoculado con ST</b> (10⁶ y 10⁸ = inóculo de Salmonella añadido), 4 réplicas cada uno, más 2 blancos de BPW.',
-  '2711_E_M': 'Los <b>mismos enjuagues</b> que 2711_E_N (sin inocular a 10⁷ y 10⁹; inoculado con ST a 10⁶ y 10⁸; 4 réplicas) pero sobre portaobjetos <b>MirrIR</b>. No incluye blancos.'
+  'uc christus_1512': '<b>Sesión de UC CHRISTUS</b>, con un <b>protocolo distinto del resto del proyecto</b>: la muestra se trata con <b>etanol y agua</b>. Tres condiciones con 3 réplicas sobre cada portaobjetos: <b>ST tratada</b>, su <b>blanco de BPW tratado</b> y el <b>portaobjetos vacío</b> (PO) como control del sustrato. La <b>concentración es desconocida</b> (el usuario supone &gt; 10⁹ UFC/mL) y las hojas no escriben el medio: se asignó BPW porque su blanco es BPW tratado. 32 acumulaciones. <b>No comparar con las demás fechas</b>: son preparaciones distintas.',
+  '1512': '<b>ST y EC en BPW</b> a 10⁶ y 10⁷, 4 réplicas, sobre ambos portaobjetos, más 4 blancos de BPW por portaobjetos. Cada espectro está guardado <b>dos veces</b>: en versión <b>ORIGINAL</b> y <b>CORREGIDA</b>. Por eso las 80 hojas son 40 mediciones: el filtro <code>version</code> arranca con <b>solo ORIGINAL</b> marcado, para no duplicar cada punto del gráfico. 32 acumulaciones.',
+  '2711_E_M': 'Los <b>mismos enjuagues</b> que 2711_E_N (sin inocular a 10⁷ y 10⁹; inoculado con ST a 10⁶ y 10⁸; 4 réplicas) pero sobre portaobjetos <b>MirrIR</b>. No incluye blancos.',
+  '1612': '<b>Enjuagues de pollo</b> en tres variantes sobre ambos portaobjetos, 4 lecturas cada una: <b>sin inocular</b> (10⁴, 10⁶, 10⁸ = recuento de flora natural total), <b>inoculado con E. coli</b> (10⁵, 10⁷, 10⁹) e <b>inoculado con Salmonella</b> (10⁷, 10⁹, 10¹¹); en las dos inoculadas el número es el <b>inóculo añadido</b>, no el recuento total. Más 4 blancos de BPW por portaobjetos. 32 acumulaciones. <b>Dos avisos importantes</b>: las 4 hojas numeradas son <b>lecturas del mismo depósito</b>, no preparaciones independientes; y cada clase se midió <b>en un bloque seguido</b>, así que clase, hora y posición en el bloque van juntas. El filtro <code>posicion_bloque</code> deja ver el efecto: colorea por él y los grupos aparecen, colorea por <code>tipo</code> y no.'
 };
 const NOTA = {
   'portaobjetos normal inferido (sin etiqueta)': n => `${n} hojas sin portaobjetos escrito: se asumió NORMAL`,
@@ -28,7 +32,13 @@ const NOTA = {
   'banda 1640 < 3x ruido': n => `${n} espectro con la banda de 1640 cm⁻¹ por debajo de 3× el ruido`,
   'medido el 08/10 (no el 14/10); 32 acumulaciones (resto 40)': null,
   'medido el 08/10 (no el 14/10)': n => `${n} blancos fueron medidos el 08/10, no el 14/10`,
-  'blanco "BPW C" sin etiqueta de portaobjetos, asumido normal': n => `${n} blancos «BPW C» sin portaobjetos escrito: se asumió NORMAL`
+  'blanco "BPW C" sin etiqueta de portaobjetos, asumido normal': n => `${n} blancos «BPW C» sin portaobjetos escrito: se asumió NORMAL`,
+  'protocolo distinto del resto del proyecto, no comparar con las otras fechas': n => `protocolo propio (etanol y agua): no comparar estos ${n} espectros con las otras fechas`,
+  'medio no escrito en la hoja, asignado BPW como supuesto': n => `${n} hojas sin medio escrito: se asignó BPW como supuesto (el blanco de la sesión es BPW tratado)`,
+  'portaobjetos vacío, sin depósito: control del sustrato, no pasó por el tratamiento': n => `${n} espectros son el portaobjetos vacío: control del sustrato, no pasó por el tratamiento`,
+  'cada espectro está dos veces, en versión ORIGINAL y CORREGIDA': n => `${n} hojas = ${n / 2} mediciones: cada una está en versión ORIGINAL y CORREGIDA (el filtro «version» deja solo ORIGINAL)`,
+  'sesión UC CHRISTUS: muestra tratada con etanol y agua': null,
+  'planilla del 15-12-2026': null
 };
 
 function tablaArchivo(a) {
@@ -60,6 +70,8 @@ const LEYENDA = `
 <li><b>Archivo</b>: <code>DDMM</code> = día y mes de 2026 (<code>2411</code> = 24/11). Sufijos: <code>_M</code> mezclas; <code>_E_N</code> / <code>_E_M</code> enjuagues sobre portaobjetos NORMAL / MirrIR.</li>
 <li><b>Hoja</b> (= un espectro): <code>ST 10E4 NORMAL 3</code> = Salmonella, concentración 10⁴, portaobjetos NORMAL, réplica 3. <code>BLANCO BPW MIRRIR 1</code> = blanco de BPW. <code>STEC</code> = mezcla; <code>ENJUAGUE CON ST</code> = enjuague inoculado. «BWP» es un error de tipeo de BPW. <code>10E2-3</code> = ambas concentraciones de la mezcla.</li>
 <li><b>Portaobjetos</b>: NORMAL o MirrIR. <b>Medio</b>: BPW o SF (jugo = jugo de pollo directo).</li>
+<li><b>Planillas del 15/12</b>: <code>PO MIRRIR 1</code> = <b>portaobjetos vacío</b> (control del sustrato, sin depósito), solo en la sesión de UC CHRISTUS. En <code>1512</code> el sufijo <code>ORIGINAL</code> / <code>CORREGIDO</code> es la <b>versión</b> del mismo espectro, no una réplica distinta (ocho hojas escriben «ORIGINA;», es un error de tipeo de la planilla).</li>
+<li><b>Planilla del 16/12</b>: <code>EN ST 10E9 MIRRIR 2</code> = enjuague inoculado con Salmonella, inóculo 10⁹, MirrIR, <b>lectura</b> 2 del mismo depósito. <code>ENJUAGUE</code> sin prefijo = sin inocular. La columna <code>posicion_bloque</code> (1, 2 o 3) dice si esa medición fue la primera, la segunda o la tercera dentro del bloque de su clase; las de <b>posición 3</b> salieron al nivel del blanco de BPW y están dominadas por la película de medio.</li>
 <li><b>Qué significa la concentración según el tipo</b> (pasa el cursor por la tabla de cada archivo):<ul>${Object.entries(GUIA.significado).map(([t, s]) => `<li><b>${esc(t)}</b>: ${esc(s)}</li>`).join('')}<li><b>Blanco</b> y <b>Jugo de pollo</b>: sin concentración.</li></ul></li>
 <li><b>Instrumento</b>: JASCO FT/IR-4600, ATR PRO ONE; 32 acumulaciones el 08/10 y 14/10, 40 desde el 12/11; ganancia Auto (4) salvo algunos espectros con Auto (8).</li>
 </ul></details>
@@ -67,6 +79,9 @@ const LEYENDA = `
 <li>No mezclar tipos de portaobjetos (MirrIR con NORMAL) ni medios de cultivo (BPW con SF).</li>
 <li>Comparar concentraciones solo dentro de ±1 log.</li>
 <li>Primero definir patrones dentro de una misma fecha y recién después cruzar fechas.</li>
+<li>No mezclar protocolos: la sesión de <b>UC CHRISTUS</b> (etanol y agua) no se compara con las demás fechas. El filtro <code>tratamiento</code> las separa.</li>
+<li>La regla de ±1 log <b>no se puede aplicar entre un enjuague sin inocular y uno inoculado</b>: en el primero el número es flora total y en el segundo es el inóculo añadido. Son cantidades distintas.</li>
+<li>En <code>1612</code>, antes de leer cualquier agrupamiento, mira <code>posicion_bloque</code>: ahí los grupos siguen al orden de medición y no a la clase.</li>
 </ul></details>`;
 
 export function renderGuia(spectra, onlyFile) {
@@ -80,12 +95,12 @@ export function renderGuia(spectra, onlyFile) {
     const badge = !hay ? '' : got === a.n ? `<span class="badge ok">✔ ${got}/${a.n} cargados</span>` : got === 0 ? '<span class="badge warn">no cargado</span>' : `<span class="badge warn">${got}/${a.n} cargados</span>`;
     const fechas = a.fechas.length > 1 ? `${FECHA(a.fecha)} (y 08/10)` : FECHA(a.fecha);
     const avisos = Object.entries(a.notas).filter(([f]) => !f.startsWith('32 acumulaciones') && NOTA[f]).map(([f, n]) => `<li>${esc(NOTA[f](n))}</li>`).join('');
-    h += `<div class="gcard" data-f="${esc(a.archivo)}"><div class="ghead"><b>${esc(a.archivo)}</b><span>${fechas}</span><span>${a.n} espectros</span><span>${a.acum.join('/')} acumulaciones</span>${badge}</div>
+    h += `<div class="gcard" data-f="${esc(a.archivo)}"><div class="ghead"><b>${esc(a.archivo)}</b><span>${fechas}</span><span>${a.n} espectros</span><span>${a.acum.join('/')} acumulaciones</span>${(a.tratamiento || []).filter(t => t && t !== 'sin tratamiento').map(t => `<span class="badge warn meta" title="Protocolo distinto: no comparar con las otras fechas">${esc(t)}</span>`).join('')}${(a.versiones || []).length ? `<span class="badge warn meta" title="Cada espectro está dos veces; por defecto solo se muestra ORIGINAL">2 versiones: ${a.versiones.map(esc).join(' / ')}</span>` : ''}${badge}</div>
       <p>${TXT[a.archivo]}</p>${tablaArchivo(a)}${avisos ? `<ul class="gul gwarn">${avisos}</ul>` : ''}
       <div class="row"><button class="mini gonly" data-f="${esc(a.archivo)}" ${hay && got ? '' : 'disabled'} title="Deja marcado solo este archivo en los filtros y vuelve al gráfico">Dejar solo este archivo en el gráfico</button><span class="hint">Hojas de ejemplo: ${a.hojas_ej.map(esc).join(' … ')}</span></div></div>`;
   }
   h += '</div>';
-  const conocidos = new Set(GUIA.archivos.map(a => a.archivo.toLowerCase()));
+  const conocidos = new Set(GUIA.archivos.map(a => norm(a.archivo)));
   const extra = new Map();
   for (const sp of spectra || []) { const k = norm(sp.archivo); if (conocidos.has(k)) continue; const e = extra.get(k) || { n: 0, f: new Set(), t: new Map() }; e.n++; e.f.add(sp.fecha); e.t.set(sp.tipo, (e.t.get(sp.tipo) || 0) + 1); extra.set(k, e); }
   if (extra.size) {

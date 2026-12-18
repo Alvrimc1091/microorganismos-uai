@@ -69,25 +69,32 @@ export function jascoDate(h) {
 export function parseName(sheet) {
   const s = String(sheet).toUpperCase().replace(/\s+/g, ' ').trim();
   const portaobjetos = s.includes('MIRRIR') ? 'MIRRIR' : (s.includes('NORMAL') ? 'NORMAL' : 'sin indicar');
+  /* 1512 guarda cada espectro DOS veces, en versión ORIGINAL y CORREGIDA. Ocho de sus hojas escriben «ORIGINA;»:
+     es un error de tipeo de la planilla, no una tercera versión. El resto de las planillas no lleva versión. */
+  const version = /CORREG/.test(s) ? 'CORREGIDO' : (/ORIGINA/.test(s) ? 'ORIGINAL' : '');
+  /* El sufijo de versión va DESPUÉS del número de réplica («ST 10E7 MIRRIR 1 CORREGIDO»): hay que quitarlo
+     antes de buscar la réplica al final del nombre, o se perdería. */
+  const b = s.replace(/\s*(CORREGIDO|ORIGINAL|ORIGINA;?)\s*$/, '').trim();
   let medio = '';
-  if (/(^|[^A-Z])(BPW|BWP)(?![A-Z])/.test(s)) medio = 'BPW';
-  else if (/(^|[^A-Z])(SF|SUERO)(?![A-Z])/.test(s)) medio = 'SF';
-  else if (s.includes('JUGO')) medio = 'jugo';
+  if (/(^|[^A-Z])(BPW|BWP)(?![A-Z])/.test(b)) medio = 'BPW';
+  else if (/(^|[^A-Z])(SF|SUERO)(?![A-Z])/.test(b)) medio = 'SF';
+  else if (b.includes('JUGO')) medio = 'jugo';
   let tipo = 'otro';
-  if (s.includes('BLANCO') || /^(BPW|BWP)\b/.test(s)) tipo = 'Blanco';
-  else if (s.includes('JUGO')) tipo = 'Jugo de pollo';
-  else if (s.startsWith('ENJUAGUE CON ST')) tipo = 'Enjuague inoculado con ST';
-  else if (s.startsWith('ENJUAGUE')) tipo = 'Enjuague';
-  else if (s.startsWith('STEC') || s.startsWith('MEZCLA')) tipo = 'Mezcla ST+EC';
-  else if (/^ST\b/.test(s)) tipo = 'Salmonella (ST)';
-  else if (/^EC\b/.test(s)) tipo = 'E. coli (EC)';
+  if (b.includes('BLANCO') || /^(BPW|BWP)\b/.test(b)) tipo = 'Blanco';
+  else if (/^PO\b/.test(b)) tipo = 'Portaobjetos vacío';   /* UC CHRISTUS: portaobjetos sin depósito */
+  else if (b.includes('JUGO')) tipo = 'Jugo de pollo';
+  else if (b.startsWith('ENJUAGUE CON ST')) tipo = 'Enjuague inoculado con ST';
+  else if (b.startsWith('ENJUAGUE')) tipo = 'Enjuague';
+  else if (b.startsWith('STEC') || b.startsWith('MEZCLA')) tipo = 'Mezcla ST+EC';
+  else if (/^ST\b/.test(b)) tipo = 'Salmonella (ST)';
+  else if (/^EC\b/.test(b)) tipo = 'E. coli (EC)';
   let conc = '';
-  const m = s.match(/10E(\d)(?:-(\d))?/);
+  const m = b.match(/10E(\d)(?:-(\d))?/);
   if (m) conc = m[2] ? `${m[1]}-${m[2]}` : m[1];
   let replica = '';
-  const r = s.match(/[ _](\d+(?:\.\d+)?)$/) || s.match(/(\d+(?:\.\d+)?)$/);
+  const r = b.match(/[ _](\d+(?:\.\d+)?)$/) || b.match(/(\d+(?:\.\d+)?)$/);
   if (r) replica = r[1];
-  return { tipo, concentracion: conc, portaobjetos, medio, replica };
+  return { tipo, concentracion: conc, portaobjetos, medio, replica, version };
 }
 
 /* ---------- eje común ---------- */
