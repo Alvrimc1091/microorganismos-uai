@@ -22,7 +22,8 @@ const TXT = {
   'uc christus_1512': '<b>Sesión de UC CHRISTUS</b>, con un <b>protocolo distinto del resto del proyecto</b>: la muestra se trata con <b>etanol y agua</b>. Tres condiciones con 3 réplicas sobre cada portaobjetos: <b>ST tratada</b>, su <b>blanco de BPW tratado</b> y el <b>portaobjetos vacío</b> (PO) como control del sustrato. La <b>concentración es desconocida</b> (el usuario supone &gt; 10⁹ UFC/mL) y las hojas no escriben el medio: se asignó BPW porque su blanco es BPW tratado. 32 acumulaciones. <b>No comparar con las demás fechas</b>: son preparaciones distintas.',
   '1512': '<b>ST y EC en BPW</b> a 10⁶ y 10⁷, 4 réplicas, sobre ambos portaobjetos, más 4 blancos de BPW por portaobjetos. Cada espectro está guardado <b>dos veces</b>: en versión <b>ORIGINAL</b> y <b>CORREGIDA</b>. Por eso las 80 hojas son 40 mediciones: el filtro <code>version</code> arranca con <b>solo ORIGINAL</b> marcado, para no duplicar cada punto del gráfico. 32 acumulaciones.',
   '2711_E_M': 'Los <b>mismos enjuagues</b> que 2711_E_N (sin inocular a 10⁷ y 10⁹; inoculado con ST a 10⁶ y 10⁸; 4 réplicas) pero sobre portaobjetos <b>MirrIR</b>. No incluye blancos.',
-  '1612': '<b>Enjuagues de pollo</b> en tres variantes sobre ambos portaobjetos, 4 lecturas cada una: <b>sin inocular</b> (10⁴, 10⁶, 10⁸ = recuento de flora natural total), <b>inoculado con E. coli</b> (10⁵, 10⁷, 10⁹) e <b>inoculado con Salmonella</b> (10⁷, 10⁹, 10¹¹); en las dos inoculadas el número es el <b>inóculo añadido</b>, no el recuento total. Más 4 blancos de BPW por portaobjetos. 32 acumulaciones. <b>Dos avisos importantes</b>: las 4 hojas numeradas son <b>lecturas del mismo depósito</b>, no preparaciones independientes; y cada clase se midió <b>en un bloque seguido</b>, así que clase, hora y posición en el bloque van juntas. El filtro <code>posicion_bloque</code> deja ver el efecto: colorea por él y los grupos aparecen, colorea por <code>tipo</code> y no.'
+  '1612': '<b>Enjuagues de pollo</b> en tres variantes sobre ambos portaobjetos, 4 lecturas cada una: <b>sin inocular</b> (10⁴, 10⁶, 10⁸ = recuento de flora natural total), <b>inoculado con E. coli</b> (10⁵, 10⁷, 10⁹) e <b>inoculado con Salmonella</b> (10⁷, 10⁹, 10¹¹); en las dos inoculadas el número es el <b>inóculo añadido</b>, no el recuento total. Más 4 blancos de BPW por portaobjetos. 32 acumulaciones. <b>Dos avisos importantes</b>: las 4 hojas numeradas son <b>lecturas del mismo depósito</b>, no preparaciones independientes; y cada clase se midió <b>en un bloque seguido</b>, así que clase, hora y posición en el bloque van juntas. El filtro <code>posicion_bloque</code> deja ver el efecto: colorea por él y los grupos aparecen, colorea por <code>tipo</code> y no.',
+  '2212': '<b>Lavados de carcasa de pollo</b>, tres muestras: <b>PLUMAS</b> = carcasa con plumas, <b>EVISCERADA</b> = carcasa eviscerada y <b>FRIA</b> = carcasa fría. Cada una se midió <b>sin filtrar y filtrada</b>, 3 mediciones por condición, más 2 blancos de BPW. Todo sobre MirrIR, 32 acumulaciones. <b>Dos avisos</b>: <code>EVISCERADA 1</code> es <b>anómala</b> (absorbancia máxima 1,30; las otras dos, 0,30 y 0,32), aunque es del mismo depósito y se midió en MirrIR por la cara recubierta; y cada condición se midió <b>en un bloque seguido</b>, entre las 13:44 y las 14:16, así que muestra, filtrado y hora van juntos. Los filtros <code>muestra</code> y <code>filtrado</code> separan las condiciones.'
 };
 const NOTA = {
   'portaobjetos normal inferido (sin etiqueta)': n => `${n} hojas sin portaobjetos escrito: se asumió NORMAL`,
@@ -37,6 +38,10 @@ const NOTA = {
   'medio no escrito en la hoja, asignado BPW como supuesto': n => `${n} hojas sin medio escrito: se asignó BPW como supuesto (el blanco de la sesión es BPW tratado)`,
   'portaobjetos vacío, sin depósito: control del sustrato, no pasó por el tratamiento': n => `${n} espectros son el portaobjetos vacío: control del sustrato, no pasó por el tratamiento`,
   'cada espectro está dos veces, en versión ORIGINAL y CORREGIDA': n => `${n} hojas = ${n / 2} mediciones: cada una está en versión ORIGINAL y CORREGIDA (el filtro «version» deja solo ORIGINAL)`,
+  'portaobjetos no escrito en la hoja: MIRRIR según el laboratorio': n => `${n} hojas sin portaobjetos escrito: es MirrIR según el laboratorio`,
+  'líquido del lavado no informado: medio BPW asignado como supuesto, porque el blanco de la sesión es BPW': n => `${n} hojas sin el líquido del lavado informado: se asignó BPW como supuesto (el blanco de la sesión es BPW)`,
+  'las 3 mediciones son del mismo depósito: cuentan como una sola preparación': () => 'las 3 mediciones de cada condición son del mismo depósito: cuentan como una sola preparación',
+  'sin recuento de Salmonella: es una medición preliminar': () => 'sin recuento de Salmonella: es una medición preliminar',
   'sesión UC CHRISTUS: muestra tratada con etanol y agua': null,
   'planilla del 15-12-2026': null
 };
@@ -55,12 +60,14 @@ function tablaArchivo(a) {
   return h + '</tbody></table>';
 }
 
+/* Los seis tipos de lavado de 2212 van juntos en el resumen y en la leyenda (con seis columnas la tabla no cabe); la ficha los detalla. */
+const corto = t => t.startsWith('Lavado carcasa') ? 'Lavado carcasa' : t;
 function matriz() {
-  const tipos = [...new Set(GUIA.archivos.flatMap(a => a.filas.map(f => f[0])))];
+  const tipos = [...new Set(GUIA.archivos.flatMap(a => a.filas.map(f => corto(f[0]))))];
   let h = '<table class="gtab"><thead><tr><th>Archivo</th><th>Fecha</th>' + tipos.map(t => `<th>${esc(t)}</th>`).join('') + '<th>Total</th></tr></thead><tbody>';
   const tot = Object.fromEntries(tipos.map(t => [t, 0]));
   for (const a of GUIA.archivos) {
-    h += `<tr><td><b>${esc(a.archivo)}</b></td><td>${FECHA(a.fecha)}</td>` + tipos.map(t => { const n = a.filas.filter(f => f[0] === t).reduce((p, f) => p + f[4], 0); tot[t] += n; return `<td>${n || ''}</td>`; }).join('') + `<td><b>${a.n}</b></td></tr>`;
+    h += `<tr><td><b>${esc(a.archivo)}</b></td><td>${FECHA(a.fecha)}</td>` + tipos.map(t => { const n = a.filas.filter(f => corto(f[0]) === t).reduce((p, f) => p + f[4], 0); tot[t] += n; return `<td>${n || ''}</td>`; }).join('') + `<td><b>${a.n}</b></td></tr>`;
   }
   return h + `<tr><td><b>Total</b></td><td></td>` + tipos.map(t => `<td><b>${tot[t]}</b></td>`).join('') + `<td><b>${GUIA.total}</b></td></tr></tbody></table>`;
 }
@@ -72,7 +79,8 @@ const LEYENDA = `
 <li><b>Portaobjetos</b>: NORMAL o MirrIR. <b>Medio</b>: BPW o SF (jugo = jugo de pollo directo).</li>
 <li><b>Planillas del 15/12</b>: <code>PO MIRRIR 1</code> = <b>portaobjetos vacío</b> (control del sustrato, sin depósito), solo en la sesión de UC CHRISTUS. En <code>1512</code> el sufijo <code>ORIGINAL</code> / <code>CORREGIDO</code> es la <b>versión</b> del mismo espectro, no una réplica distinta (ocho hojas escriben «ORIGINA;», es un error de tipeo de la planilla).</li>
 <li><b>Planilla del 16/12</b>: <code>EN ST 10E9 MIRRIR 2</code> = enjuague inoculado con Salmonella, inóculo 10⁹, MirrIR, <b>lectura</b> 2 del mismo depósito. <code>ENJUAGUE</code> sin prefijo = sin inocular. La columna <code>posicion_bloque</code> (1, 2 o 3) dice si esa medición fue la primera, la segunda o la tercera dentro del bloque de su clase; las de <b>posición 3</b> salieron al nivel del blanco de BPW y están dominadas por la película de medio.</li>
-<li><b>Qué significa la concentración según el tipo</b> (pasa el cursor por la tabla de cada archivo):<ul>${Object.entries(GUIA.significado).map(([t, s]) => `<li><b>${esc(t)}</b>: ${esc(s)}</li>`).join('')}<li><b>Blanco</b> y <b>Jugo de pollo</b>: sin concentración.</li></ul></li>
+<li><b>Planilla del 22/12</b>: <code>EVISCERADA FILTRADO 2</code> = lavado de carcasa eviscerada, filtrado, <b>medición</b> 2. Sin la palabra <code>FILTRADO</code> = sin filtrar. La hoja no escribe portaobjetos ni concentración.</li>
+<li><b>Qué significa la concentración según el tipo</b> (pasa el cursor por la tabla de cada archivo):<ul>${[...new Map(Object.entries(GUIA.significado).map(([t, s]) => [corto(t), s]))].map(([t, s]) => `<li><b>${esc(t)}</b>: ${esc(s)}</li>`).join('')}<li><b>Blanco</b> y <b>Jugo de pollo</b>: sin concentración.</li></ul></li>
 <li><b>Instrumento</b>: JASCO FT/IR-4600, ATR PRO ONE; 32 acumulaciones el 08/10 y 14/10, 40 desde el 12/11; ganancia Auto (4) salvo algunos espectros con Auto (8).</li>
 </ul></details>
 <details open><summary>Reglas de comparación (tus criterios)</summary><ul class="gul">

@@ -12,6 +12,9 @@ src = sys.argv[1] if len(sys.argv) > 1 else os.path.join(INVDIR, 'inventario_esp
 src15 = os.path.join(INVDIR, 'inventario_espectros_1512.csv')
 # La planilla del 16-12-2026 (enjuagues de pollo) va en un tercer inventario aparte, por lo mismo.
 src16 = os.path.join(INVDIR, 'inventario_espectros_1612.csv')
+# La del 22-12-2026 (lavados de carcasa), en un cuarto inventario aparte. Añade `muestra`, `filtrado`
+# y `hora_medicion`: en las demás planillas quedan vacías.
+src22 = os.path.join(INVDIR, 'inventario_espectros_2212.csv')
 d = pd.read_csv(src)
 ORDEN = ['0810_', '1410', '1211', '1711', '1811', '2411', '2511', '2711_M', '2711_E_N', '2711_E_M']
 assert set(d.archivo) == set(ORDEN), set(d.archivo) ^ set(ORDEN)
@@ -26,6 +29,11 @@ if os.path.exists(src16):
     ORDEN += ['1612']
     assert set(d16.archivo) == {'1612'}, set(d16.archivo)
     d = pd.concat([d, d16], ignore_index=True)
+if os.path.exists(src22):
+    d22 = pd.read_csv(src22, dtype={'archivo': str})
+    ORDEN += ['2212']
+    assert set(d22.archivo) == {'2212'}, set(d22.archivo)
+    d = pd.concat([d, d22], ignore_index=True)
 def conc(v):
     if pd.isna(v): return ''
     try: return str(int(float(v)))
@@ -62,6 +70,6 @@ assert N_BASE == 612, N_BASE
 # encoding explicito: en Windows open(..., 'w') usa cp1252 y escribe «vacío» como 0xED suelto; esbuild lee el
 # JSON como UTF-8 y los acentos llegan rotos al dashboard. Pasó al regenerar en Windows lo generado en Linux.
 json.dump(out, open(os.path.join(HERE, '..', 'src', 'guia_data.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-# el CSV incrustado lleva TODAS las filas (612 + las del 15-12), para que el dashboard aplique los metadatos solo
+# el CSV incrustado lleva TODAS las filas (612 + las del 15, 16 y 22-12), para que el dashboard aplique los metadatos solo
 json.dump({'csv': d.to_csv(index=False)}, open(os.path.join(HERE, '..', 'src', 'inventario_csv.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('ok', out['total'], 'espectros;', {x['archivo']: x['notas'] for x in out['archivos']})

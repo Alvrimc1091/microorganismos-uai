@@ -88,6 +88,8 @@ export function parseName(sheet) {
   else if (b.startsWith('STEC') || b.startsWith('MEZCLA')) tipo = 'Mezcla ST+EC';
   else if (/^ST\b/.test(b)) tipo = 'Salmonella (ST)';
   else if (/^EC\b/.test(b)) tipo = 'E. coli (EC)';
+  else if (/^(PLUMAS|EVISCERADA|FR[IÍ]A)\b/.test(b))   /* 2212: lavados de carcasa */
+    tipo = 'Lavado carcasa ' + (b[0] === 'P' ? 'con plumas' : b[0] === 'E' ? 'eviscerada' : 'fría') + (/\bFILTRAD[OA]\b/.test(b) ? ' (filtrado)' : '');
   let conc = '';
   const m = b.match(/10E(\d)(?:-(\d))?/);
   if (m) conc = m[2] ? `${m[1]}-${m[2]}` : m[1];

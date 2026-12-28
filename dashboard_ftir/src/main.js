@@ -176,8 +176,9 @@ function uniqueVals(col) {
 function sortKey(v) { const m = String(v).match(/^\d+(\.\d+)?/); return m ? m[0].padStart(8, '0') + v : String(v); }
 /* `posicion_bloque` (1, 2 o 3) sólo existe en la planilla 1612: es el lugar que ocupó cada medición dentro del
    bloque seguido de su clase. Se filtra porque ahí los espectros se agrupan por esa variable y no por la clase
-   (silueta +0,48 contra -0,03); el resto de los archivos la dejan vacía. */
-const FILTER_COLS = ['tipo', 'portaobjetos', 'medio', 'tratamiento', 'concentracion', 'version', 'archivo', 'fecha', 'grupo_enjuague', 'posicion_bloque'];
+   (silueta +0,48 contra -0,03); el resto de los archivos la dejan vacía.
+   `muestra` y `filtrado` sólo existen en 2212 (lavados de carcasa); vacías en sus blancos y en el resto. */
+const FILTER_COLS = ['tipo', 'portaobjetos', 'medio', 'tratamiento', 'concentracion', 'version', 'archivo', 'fecha', 'grupo_enjuague', 'posicion_bloque', 'muestra', 'filtrado'];
 /* Valores que arrancan DESMARCADOS. 1512 trae cada espectro dos veces (ORIGINAL y CORREGIDO): si entran ambos,
    cada punto del gráfico aparece duplicado y el PCA se calcula sobre pares casi idénticos. Por defecto se deja
    ORIGINAL; marcar CORREGIDO a mano es un clic, y el aviso de la Guía lo explica. */
